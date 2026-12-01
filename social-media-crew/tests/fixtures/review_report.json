@@ -1,0 +1,40 @@
+{
+  "overall_score": 8,
+  "brand_consistency_score": 9,
+  "hashtag_quality_score": 8,
+  "summary": "DEMO DATA. Strong, on-brand week with clear hooks and Australian spelling. One Facebook claim was softened and one carousel needs client photo consent before posting.",
+  "post_reviews": [
+    {"post_id": "tt-01", "status": "approved", "brand_score": 9, "hashtag_score": 9, "issues": []},
+    {"post_id": "tt-02", "status": "approved", "brand_score": 8, "hashtag_score": 8, "issues": ["'Prep is 70% of a paint job' is an opinion: fine as a spoken rule of thumb, avoid presenting it as a statistic."]},
+    {"post_id": "ig-01", "status": "approved", "brand_score": 9, "hashtag_score": 8, "issues": []},
+    {"post_id": "ig-02", "status": "needs_attention", "brand_score": 8, "hashtag_score": 8, "issues": ["Slide photos show a client's bathroom: confirm the client is happy for it to be shared."]},
+    {"post_id": "fb-01", "status": "approved", "brand_score": 9, "hashtag_score": 9, "issues": []},
+    {
+      "post_id": "fb-02",
+      "status": "revised",
+      "brand_score": 7,
+      "hashtag_score": 8,
+      "issues": ["Removed 'a repaint lasts forever': unverifiable claim under Australian Consumer Law."],
+      "revised_post": {
+        "post_id": "fb-02",
+        "platform": "facebook",
+        "title": "3 exterior checks before summer",
+        "pillar": "tips",
+        "service": "painting",
+        "trend_used": "Myth-busting tips from the trade",
+        "media_type": "image",
+        "visual_brief": "Photo set: chalky paint, cracked render, peeling eaves.",
+        "shot_list": ["Chalky paint finger test", "Hairline crack in render", "Peeling eaves close-up", "Finished repaint for contrast"],
+        "facebook": {
+          "caption": "Summer's here and the Perth sun is about to test every exterior in town. Three quick checks you can do this weekend:\n\n1. Rub the wall. Chalky residue on your finger means the paint is breaking down.\n2. Look for hairline cracks in render: water gets in, paint lifts.\n3. Check the eaves and window frames: they peel first.\n\nCatch it early and a repaint is quicker, simpler and lasts longer.",
+          "engagement_prompt": "Which one did you find on your place?",
+          "call_to_action": "Send us a photo and we'll tell you honestly if it needs doing.",
+          "hashtags": ["#perthhomes", "#perthpainter", "#perthmultiservices"]
+        }
+      }
+    }
+  ],
+  "schedule_issues": [],
+  "risk_flags": ["Sanding old exterior paint: if the house was built before 1970, test for lead paint first and show dust control on camera."],
+  "recommendations": ["Film a 'meet Damien and Benjamin' clip next week for a behind-the-scenes post.", "Repurpose ig-02 slides as a Facebook photo set."]
+}

@@ -1,0 +1,16 @@
+{
+  "strategy_summary": "DEMO DATA. The strongest transformation (tt-01) opens the week on an evening peak; tips and process posts fill the middle; the Facebook beach-house story lands on Saturday morning when locals plan weekend projects.",
+  "posting_windows": [
+    {"platform": "tiktok", "best_times": ["Mon–Fri 19:00–21:30", "Mon–Fri 06:30–08:00"], "reasoning": "Evening scroll peak after dinner; a smaller pre-work window."},
+    {"platform": "instagram", "best_times": ["Tue–Thu 18:30–20:30", "Sat 09:00–10:30"], "reasoning": "Homeowners browse renovation ideas in the evening and on weekend mornings."},
+    {"platform": "facebook", "best_times": ["Sat–Sun 08:00–10:30", "Weeknights 19:00–20:30"], "reasoning": "Local audience plans weekend projects; evenings for community chatter."}
+  ],
+  "slots": [
+    {"post_id": "tt-01", "platform": "tiktok", "date": "2026-12-02", "time": "19:30", "rationale": "Best before/after on the midweek evening peak."},
+    {"post_id": "ig-01", "platform": "instagram", "date": "2026-12-03", "time": "18:45", "rationale": "Satisfying process clip as people wind down."},
+    {"post_id": "fb-02", "platform": "facebook", "date": "2026-12-04", "time": "07:30", "rationale": "Practical checklist before the weekend."},
+    {"post_id": "tt-02", "platform": "tiktok", "date": "2026-12-05", "time": "12:15", "rationale": "Weekend lunch scroll for a quick tip."},
+    {"post_id": "fb-01", "platform": "facebook", "date": "2026-12-06", "time": "09:00", "rationale": "Sunday-morning story time for weekend planners."},
+    {"post_id": "ig-02", "platform": "instagram", "date": "2026-12-08", "time": "19:00", "rationale": "Save-worthy carousel on a weeknight evening."}
+  ]
+}

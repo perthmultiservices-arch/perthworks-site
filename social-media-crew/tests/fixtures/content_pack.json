@@ -1,0 +1,164 @@
+{
+  "posts": [
+    {
+      "post_id": "tt-01",
+      "platform": "tiktok",
+      "title": "90s tiled shower to seamless microcement",
+      "pillar": "before_after",
+      "service": "microcement",
+      "trend_used": "Seamless 'no-grout' bathrooms",
+      "media_type": "video",
+      "visual_brief": "Same-angle before/after of a tired tiled shower, a fast process montage, then a slow reveal of the seamless microcement finish.",
+      "shot_list": [
+        "Wide 'before' from the bathroom doorway (tripod, mark the spot)",
+        "Close-up of cracked grout lines",
+        "Membrane going on (PPE visible)",
+        "Macro trowel pass with natural sound",
+        "Sealer being rolled on",
+        "Same-angle 'after' from the marked spot, slow push-in"
+      ],
+      "tiktok": {
+        "hook": "No grout. No tiles. Just one seamless finish.",
+        "script": [
+          "0–2s: 'Before' shot with hook text on screen",
+          "2–9s: Fast montage: prep, membrane, coats, sealing (beat-synced)",
+          "9–16s: Slow push-in on the finished shower",
+          "16–18s: Text CTA: DM 'QUOTE'"
+        ],
+        "on_screen_text": ["This shower in [suburb]", "Prep → membrane → 4 coats → seal", "Same bathroom. Zero grout lines."],
+        "caption": "Same shower, one seamless finish. Would you go grout-free? DM us 'QUOTE' for a free fixed-price quote.",
+        "hashtags": ["#microcement", "#microcementbathroom", "#bathroomrenovation", "#perthrenovations", "#perthmultiservices"],
+        "sound_suggestion": "Calm instrumental with a clear beat drop for the reveal",
+        "duration_seconds": 18
+      }
+    },
+    {
+      "post_id": "tt-02",
+      "platform": "tiktok",
+      "title": "Your exterior paint didn't fail. The prep did.",
+      "pillar": "tips",
+      "service": "painting",
+      "trend_used": "Myth-busting tips from the trade",
+      "media_type": "video",
+      "visual_brief": "Talking-to-camera tip from Damien on site, cut with close-ups of peeling paint and proper prep.",
+      "shot_list": [
+        "Close-up of peeling exterior paint",
+        "Damien to camera (hook line)",
+        "Pressure cleaning the wall",
+        "Scraping and sanding loose paint (mask on)",
+        "Priming bare spots",
+        "Finished smooth wall in afternoon sun"
+      ],
+      "tiktok": {
+        "hook": "Your paint isn't peeling because it's cheap.",
+        "script": [
+          "0–2s: Peeling paint close-up + hook",
+          "2–10s: 'Perth sun and salt air find every shortcut in your prep'",
+          "10–22s: Show clean, scrape, sand, prime",
+          "22–28s: 'Prep is 70% of a paint job. Do it once, do it right.'"
+        ],
+        "on_screen_text": ["Peeling ≠ bad paint", "Clean → scrape → sand → prime", "Prep is most of the job"],
+        "caption": "Perth summers are tough on exteriors. Here's why prep matters more than the paint. Questions? Drop them below.",
+        "hashtags": ["#perthpainter", "#exteriorpainting", "#paintingtips", "#perthhomes", "#perthmultiservices"],
+        "sound_suggestion": "Original audio (voice) with light background beat",
+        "duration_seconds": 28
+      }
+    },
+    {
+      "post_id": "ig-01",
+      "platform": "instagram",
+      "title": "The final trowel pass",
+      "pillar": "process",
+      "service": "microcement",
+      "trend_used": "Satisfying process close-ups",
+      "media_type": "video",
+      "visual_brief": "15-second macro of the last microcement trowel pass on a feature wall, raw audio.",
+      "shot_list": [
+        "Macro of trowel edge on wet microcement",
+        "Side-light to show texture",
+        "Hand and trowel in frame, slow pass",
+        "Pull back to reveal the full wall"
+      ],
+      "instagram": {
+        "format": "reel",
+        "hook": "The most satisfying 15 seconds of the job",
+        "cover_text": "The final pass",
+        "caption": "The final pass is where the finish is made.\n\nNo grout, no joins: just one continuous surface, built up in thin layers and sealed to last.\n\nSave this for your next reno, and DM us 'QUOTE' when you're ready.",
+        "first_comment_hashtags": ["#microcement", "#microcementwall", "#perthhomes", "#perthrenovations", "#perthmultiservices"],
+        "carousel_ideas": ["Slide 1: The final pass (still frame)", "Slide 2: Layer by layer", "Slide 3: Sealed finish close-up"]
+      }
+    },
+    {
+      "post_id": "ig-02",
+      "platform": "instagram",
+      "title": "Microcement vs tiles: 5 things Perth homeowners ask",
+      "pillar": "tips",
+      "service": "microcement",
+      "trend_used": "Question-led carousels",
+      "media_type": "carousel",
+      "visual_brief": "6-slide carousel: texture close-ups and finished rooms with bold, short text.",
+      "shot_list": [
+        "Texture close-up in natural light",
+        "Tiled wall for comparison",
+        "Finished microcement vanity",
+        "Finished floor, wide",
+        "Team photo on site"
+      ],
+      "instagram": {
+        "format": "carousel",
+        "hook": "",
+        "cover_text": "",
+        "caption": "Microcement or tiles? Here are the 5 questions we get on almost every Perth quote.\n\nSwipe through, then save it for when you start planning.\n\nGot a question we missed? Comment below and we'll answer it.",
+        "first_comment_hashtags": ["#microcement", "#bathroomdesign", "#perthhomes", "#perthrenovations", "#perthmultiservices"],
+        "carousel_ideas": [
+          "Slide 1: Microcement vs tiles: 5 questions",
+          "Slide 2: Can it go over my existing tiles? (often yes, after an assessment)",
+          "Slide 3: Is it OK in a shower? (yes, over a waterproofing membrane, then sealed)",
+          "Slide 4: How do I clean it? (pH-neutral cleaner)",
+          "Slide 5: Will it crack? (prep and substrate are everything)",
+          "Slide 6: Free fixed-price quote: DM 'QUOTE'"
+        ]
+      }
+    },
+    {
+      "post_id": "fb-01",
+      "platform": "facebook",
+      "title": "The beach house painted the colour of the ocean",
+      "pillar": "before_after",
+      "service": "painting",
+      "trend_used": "Local storytelling on Facebook",
+      "media_type": "video",
+      "visual_brief": "30–45s walkthrough of the finished exterior with before photos cut in.",
+      "shot_list": [
+        "Before photos of the faded exterior",
+        "Prep: washing and sanding",
+        "Cutting in around windows",
+        "Finished house from the street (no house number visible)",
+        "Close-up of the teal finish in sunlight"
+      ],
+      "facebook": {
+        "caption": "When the owner of this beach house in the Great Southern asked for 'the colour of the ocean', we knew this one would be special.\n\nYears of salt air and sun had faded the old paint, so we started where every good job starts: a proper wash, scrape and sand, then primer on every bare spot. Only then did the colour go on, [colour name], two full coats, cut in by hand around every window.\n\nThe result? A bold, clean teal that looks right at home next to the water.",
+        "engagement_prompt": "Would you be brave enough to go bold on your house, or do you stick to classic white?",
+        "call_to_action": "Planning a repaint? Call or text 0406 637 407 for a free fixed-price quote.",
+        "hashtags": ["#perthpainter", "#perthmultiservices"]
+      }
+    },
+    {
+      "post_id": "fb-02",
+      "platform": "facebook",
+      "title": "3 exterior checks before summer",
+      "pillar": "tips",
+      "service": "painting",
+      "trend_used": "Myth-busting tips from the trade",
+      "media_type": "image",
+      "visual_brief": "Photo set: chalky paint, cracked render, peeling eaves.",
+      "shot_list": ["Chalky paint finger test", "Hairline crack in render", "Peeling eaves close-up", "Finished repaint for contrast"],
+      "facebook": {
+        "caption": "Summer's here and the Perth sun is about to test every exterior in town. Three quick checks you can do this weekend:\n\n1. Rub the wall. Chalky residue on your finger means the paint is breaking down.\n2. Look for hairline cracks in render: water gets in, paint lifts.\n3. Check the eaves and window frames: they peel first.\n\nCatch it early and a repaint lasts forever.",
+        "engagement_prompt": "Which one did you find on your place?",
+        "call_to_action": "Send us a photo and we'll tell you honestly if it needs doing.",
+        "hashtags": ["#perthhomes", "#perthpainter", "#perthmultiservices"]
+      }
+    }
+  ]
+}

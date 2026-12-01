@@ -1,0 +1,13 @@
+# Secrets
+.env
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Generated content (each run writes here)
+output/*
+!output/.gitkeep

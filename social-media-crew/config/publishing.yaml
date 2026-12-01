@@ -1,0 +1,39 @@
+# =============================================================================
+#  Publishing settings (used by publish.py)
+#  Secrets (API keys, webhook URLs) belong in .env, not here.
+# =============================================================================
+
+postiz:
+  # draft    = posts land in Postiz as drafts: attach the video/photos, check, approve (recommended)
+  # schedule = Postiz publishes automatically at the scheduled time (needs media attached for TikTok/Instagram)
+  post_type: draft
+
+  # Postiz channel ("integration") ids. Leave empty to auto-detect from your connected
+  # channels. See them with: python publish.py --to postiz --list-channels
+  integration_ids:
+    tiktok: ""
+    instagram: ""
+    facebook: ""
+
+  # Send Instagram hashtags as a first comment (an extra item in the post's `value` list).
+  instagram_first_comment: true
+
+  # Per-platform settings sent to Postiz as `settings`. `__type` is required.
+  # Check the exact fields for your Postiz version at:
+  #   https://docs.postiz.com/public-api/providers/<platform>
+  settings:
+    tiktok:
+      __type: tiktok
+      privacy_level: PUBLIC_TO_EVERYONE
+      duet: false
+      stitch: false
+      comment: true
+    instagram:
+      __type: instagram
+      post_type: post        # a single video posted as 'post' is published as a Reel
+    facebook:
+      __type: facebook
+
+webhook:
+  # Generic JSON webhook (Make, Zapier, n8n, your own API). URL comes from WEBHOOK_URL in .env.
+  include_full_post: true

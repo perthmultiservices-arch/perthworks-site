@@ -1,0 +1,124 @@
+# =============================================================================
+#  Perth Multi Services — brand profile used by every agent
+# -----------------------------------------------------------------------------
+#  Edit this file to change what the agents know about the business, how they
+#  sound, which hashtags they use and how often you post. No code changes
+#  needed. Everything here is injected into the agents' prompts.
+# =============================================================================
+
+business:
+  name: "Perth Multi Services"
+  website_name: "Perth Multiservices"
+  location: "Perth, Western Australia"
+  instagram_handle: "@perthmultiservices"
+  phone: "0406 637 407"
+  email: "perth.multiservices@gmail.com"
+  hours: "Mon–Sat, 7am–5pm"
+  team: "Damien and Benjamin"           # used for 'meet the team' style content
+  google_rating: "5.0 stars on Google"
+  # Facts the agents may use. Only list things that are TRUE and verifiable:
+  # the Review Agent flags any claim that is not on this list.
+  proof_points:
+    - "20+ years of hands-on experience"
+    - "Trade learned in France, where attention to detail is everything"
+    - "200+ projects completed"
+    - "Workmanship guaranteed"
+    - "Fixed-price, itemised quotes within 48 hours"
+    - "AI visualisation: see your finished room before work starts"
+    - "White Card holders, comfortable on residential, commercial and active construction sites"
+    - "5.0-star Google rating"
+
+services:
+  # Ordered by priority. The Content Creator leans on the first ones most.
+  - name: "Microcement & decorative surfaces"
+    details: "Seamless microcement floors, walls, benchtops, showers, feature walls and furniture (e.g. a 3m microcement dining table)."
+  - name: "Interior & exterior painting"
+    details: "Residential and commercial, feature colours, clean lines, Level 4–5 finishes, Dulux products, thorough surface prep."
+  - name: "Bathroom renovations"
+    details: "End-to-end: demolition, waterproofing, substrate prep, tiling or microcement, fixtures and finishing."
+  - name: "Kitchen & interior renovations / fitouts"
+    details: "Kitchens, living spaces, offices: plasterboard, feature walls, cabinetry painting, floor levelling."
+  - name: "Roofing & roof painting"
+    details: "Roof repaints, repairs, pointing/repointing, Colorbond colour advice, protective coatings."
+  - name: "Property maintenance & handyman"
+    details: "Landlords, agencies and strata: repaints, make-good, pressure cleaning, repairs, odd jobs."
+
+audience:
+  - "Perth homeowners planning a bathroom, kitchen or living-space upgrade (30–60, design-conscious)"
+  - "Owners of older Perth brick-and-tile homes wanting a modern, seamless look without full demolition"
+  - "Landlords, property managers and strata needing reliable repaints and make-goods"
+  - "Interior design lovers who follow renovation, DIY and satisfying process content"
+
+voice:
+  tone: "Professional but friendly. Confident craftsmen who love what they do. Warm, down-to-earth, never salesy or cheesy."
+  local_flavour: >
+    Light Perth/WA vibe: mention suburbs, the sea breeze (the 'Fremantle Doctor'), hot dry summers,
+    coastal salt air, beach-house living, weekend Bunnings runs. Natural Aussie phrasing is fine
+    ("arvo", "reckon", "no worries") but use it sparingly: at most one slang word per post.
+  spelling: "Australian English (colour, finalise, centre, metre)."
+  do:
+    - "Lead with the visual payoff (the transformation) in the first 1–2 seconds"
+    - "Explain the 'why' behind the craft (prep, layers, curing, sealing) in plain words"
+    - "Show the people behind the work: hands, tools, real job sites"
+    - "End with a soft, clear call to action"
+  dont:
+    - "Don't badmouth other trades or competitors"
+    - "Don't quote prices or promise timeframes in posts (every job is quoted individually)"
+    - "Don't invent client names, testimonials, suburbs or project details"
+    - "Don't use unverifiable superlatives (\"best in Perth\", \"cheapest\", \"100% waterproof forever\")"
+    - "Don't overuse emojis: maximum 3 per caption"
+
+calls_to_action:
+  - "DM us 'QUOTE' for a free fixed-price quote"
+  - "Call or text 0406 637 407"
+  - "Tap the link in our bio for a free quote"
+  - "Save this for your next reno"
+  - "Comment your question below and we'll answer it"
+
+content_pillars:
+  before_after: "Before/after transformations (the #1 format: hard cut or swipe reveal)"
+  timelapse: "Time-lapses of a full day or full project compressed into 15–30 seconds"
+  tips: "Quick expert tips and myth-busting (e.g. 'microcement vs tiles', 'why your paint peels')"
+  process: "Satisfying process clips: trowelling, cutting in, sanding, sealing, close-up textures"
+  behind_the_scenes: "Team, tools, early starts, job-site life in Perth"
+  social_proof: "Real Google reviews and finished-project walkthroughs (only real ones)"
+
+hashtags:
+  # Mix 1–2 from each group. Keep them specific: generic tags (#reels, #explore) add nothing.
+  brand: ["#perthmultiservices"]
+  service: ["#microcement", "#microcementbathroom", "#microcementfloor", "#painter", "#interiorpainting",
+            "#bathroomrenovation", "#kitchenrenovation", "#renovation", "#beforeandafter"]
+  local: ["#perth", "#perthwa", "#perthhomes", "#perthrenovations", "#perthpainter", "#perthbuilder",
+          "#westernaustralia", "#fremantle"]
+  banned_or_low_value: ["#reels", "#explore", "#fyp", "#viral", "#likeforlike", "#follow4follow"]
+
+platform_rules:
+  tiktok:
+    max_hashtags: 5
+    caption_max_chars: 2200
+    ideal_video_seconds: "15–45"
+    notes: "Hook in the first 1–2 seconds. On-screen text carries the story (many watch muted). Trending sounds help."
+  instagram:
+    max_hashtags: 5           # Instagram caps posts/Reels at 5 hashtags (Dec 2025 change)
+    caption_max_chars: 2200
+    ideal_video_seconds: "7–30"
+    notes: "Hashtags go in the first comment (max 5 total). Reel cover text must be readable in the grid. Carousels get saves."
+  facebook:
+    max_hashtags: 3
+    caption_max_chars: 5000
+    ideal_video_seconds: "15–60"
+    notes: "Longer, story-led captions work. Ask a question to drive comments. Local community feel."
+
+# How many posts per platform the 7-day calendar should contain.
+posting_frequency:
+  tiktok: 5
+  instagram: 5
+  facebook: 4
+
+# Starting-point posting windows in Perth time (AWST, UTC+8, no daylight saving).
+# The Scheduler Agent adapts these using the trend research. Update them once
+# you have your own analytics (Instagram/TikTok/Facebook insights).
+posting_windows_awst:
+  tiktok: ["06:30–08:00 (pre-work scroll)", "12:00–13:00 (lunch)", "19:00–21:30 (evening peak)"]
+  instagram: ["06:30–08:00", "11:30–13:00", "18:30–20:30 (evening peak)"]
+  facebook: ["07:00–09:00", "12:00–13:00", "19:00–20:30", "Sat/Sun 08:00–10:30 (weekend project planning)"]
