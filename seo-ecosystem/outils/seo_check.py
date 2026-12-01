@@ -18,7 +18,8 @@ Ce que le script vérifie (le reste se contrôle à la main, voir
   - robots.txt présent, ne bloque pas tout, déclare le sitemap ;
   - sitemap lisible ; chaque URL répond 200 sans redirection ;
   - une seule adresse par page : <page>.html et <page>/index.html ne
-    doivent pas répondre 200 à côté de l'adresse propre (leçon MSP 31) ;
+    doivent pas répondre 200 à côté de l'adresse propre (sinon Google peut
+    garder l'ancienne adresse et classer la bonne « en double ») ;
   - par page : title, meta description, un seul H1, canonical vers
     elle-même, pas de noindex, lang, viewport, og:image, JSON-LD ;
   - titres en double entre pages.
