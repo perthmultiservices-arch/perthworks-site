@@ -1,6 +1,7 @@
 import { stepCountIs, streamText } from "ai";
 import { PROVIDERS } from "@/lib/models";
 import { buildMessages, buildSystemPrompt } from "@/lib/server/prompts";
+import { demoReply } from "@/lib/server/demo";
 import { getModel, hasKey, isDemo, pickSubstitute, webSearchTools } from "@/lib/server/providers";
 import type { ChatRequest, ProviderId, UsageReport } from "@/lib/types";
 
@@ -12,6 +13,8 @@ export const maxDuration = 300;
  * séparés par \u0000 : « ERR:message » et « USAGE:{json} ».
  */
 const SEP = "\u0000";
+/** Mode démo : pause entre deux mots (ms), pour régler la vitesse de frappe simulée */
+const DEMO_DELAY_MS = Math.min(200, Math.max(0, Number(process.env.DEMO_DELAY_MS) || 10));
 
 function friendlyError(err: unknown): string {
   const e = err as { statusCode?: number; message?: string };
@@ -22,21 +25,6 @@ function friendlyError(err: unknown): string {
   if (status === 429) return "Trop de demandes ou crédits API épuisés : réessaie dans un moment ou recharge les crédits.";
   if (status === 402 || /credit|billing|balance|quota/i.test(raw)) return "Crédits API insuffisants sur ce compte.";
   return raw || "Erreur inconnue";
-}
-
-function demoReply(req: ChatRequest): string {
-  const e = req.employee;
-  const boss = req.settings.bossName || "Patron";
-  const lastBoss = [...req.history].reverse().find((h) => h.author === "boss")?.content ?? "";
-  const subject = lastBoss.slice(0, 80) || "le sujet du jour";
-  const instruction = req.instruction ?? "";
-  const others = req.roster.filter((r) => r.id !== e.id).slice(0, 3);
-  if (/PLAN D'ACTION|SOUS-TÂCHES/.test(instruction)) {
-    return `**${/SOUS-TÂCHES/.test(instruction) ? "Découpage de la mission" : "Compte-rendu"} (mode démo)**\n\nSujet : « ${subject} ». On avance en deux temps : test rapide puis déploiement.\n\n**${/SOUS-TÂCHES/.test(instruction) ? "SOUS-TÂCHES" : "PLAN D'ACTION"}**\n${others
-      .map((o, i) => `- [ ] @${o.id} : livrable de démonstration n°${i + 1} (cette semaine)`)
-      .join("\n")}`;
-  }
-  return `*(Mode démo — réponse simulée)* Ok ${boss}, ici ${e.firstName}, ${e.role.toLowerCase()}. Sur « ${subject} », mon avis en 3 points :\n\n1. On clarifie l'objectif et le chiffre qu'on vise.\n2. Je prépare une première version rapide dans mon domaine.\n3. On mesure et on ajuste.\n\n_« ${e.quote} »_`;
 }
 
 function textResponse(stream: ReadableStream<Uint8Array>, headers: Record<string, string>) {
@@ -55,7 +43,7 @@ function streamDemo(req: ChatRequest): Response {
       async start(controller) {
         for (const w of words) {
           controller.enqueue(encoder.encode(w));
-          await new Promise((r) => setTimeout(r, 10));
+          await new Promise((r) => setTimeout(r, DEMO_DELAY_MS));
         }
         controller.enqueue(encoder.encode(`${SEP}USAGE:${JSON.stringify(usage)}`));
         controller.close();
