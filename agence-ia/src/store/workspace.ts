@@ -10,6 +10,7 @@ import {
   makeGeneralChannel,
   WORKSPACE_VERSION,
 } from "@/lib/defaults";
+import { EMPLOYEES_ADDED_IN_VERSION } from "@/lib/defaults";
 import { DEFAULT_EMPLOYEES } from "@/lib/employees";
 import {
   GROUP_ID,
@@ -20,6 +21,9 @@ import {
   type MeetingInfo,
   type Memory,
   type Message,
+  type Prospect,
+  type Quote,
+  type Simulation,
   type Settings,
   type StatusResponse,
   type Task,
@@ -136,6 +140,13 @@ interface Actions {
   patchTask: (id: string, patch: Partial<Task>) => void;
   removeTask: (id: string) => void;
 
+  upsertProspect: (p: Prospect) => void;
+  removeProspect: (id: string) => void;
+  upsertQuote: (q: Quote) => void;
+  removeQuote: (id: string) => void;
+  upsertSimulation: (sim: Simulation) => void;
+  removeSimulation: (id: string) => void;
+
   addMemories: (m: Memory[]) => void;
   patchMemory: (id: string, patch: Partial<Memory>) => void;
   removeMemory: (id: string) => void;
@@ -150,6 +161,9 @@ export type Store = WorkspaceData & RuntimeState & Actions;
 
 const emptyDirty = (): Dirty => ({ meta: false, memories: false, usage: false, channels: [], deleted: [] });
 
+function upsertById<T extends { id: string }>(list: T[], item: T): T[] {
+  return list.some((x) => x.id === item.id) ? list.map((x) => (x.id === item.id ? item : x)) : [...list, item];
+}
 function dirtyMeta(s: Store): Partial<Store> {
   return { dirty: { ...s.dirty, meta: true }, updatedAt: Date.now() };
 }
@@ -239,6 +253,10 @@ export const useWorkspace = create<Store>()(
             docs: s.docs.filter((d) => d.companyId !== id),
             tasks: s.tasks.filter((t) => t.companyId !== id),
             memories: s.memories.filter((m) => m.companyId !== id),
+            // pièces commerciales et simulations conservées : rattachées au Groupe
+            prospects: s.prospects.map((p) => (p.companyId === id ? { ...p, companyId: GROUP_ID } : p)),
+            quotes: s.quotes.map((q) => (q.companyId === id ? { ...q, companyId: GROUP_ID } : q)),
+            simulations: s.simulations.map((x) => (x.companyId === id ? { ...x, companyId: GROUP_ID } : x)),
             activeCompany: s.activeCompany === id ? GROUP_ID : s.activeCompany,
             dirty: { ...s.dirty, meta: true, memories: true, deleted: [...s.dirty.deleted, ...gone] },
             updatedAt: Date.now(),
@@ -382,6 +400,19 @@ export const useWorkspace = create<Store>()(
       patchTask: (id, patch) => set((s) => ({ tasks: s.tasks.map((t) => (t.id === id ? { ...t, ...patch } : t)), ...dirtyMeta(s) })),
       removeTask: (id) => set((s) => ({ tasks: s.tasks.filter((t) => t.id !== id), ...dirtyMeta(s) })),
 
+      upsertProspect: (p) => set((s) => ({ prospects: upsertById(s.prospects, { ...p, updatedAt: Date.now() }), ...dirtyMeta(s) })),
+      removeProspect: (id) =>
+        set((s) => ({
+          prospects: s.prospects.filter((p) => p.id !== id),
+          // les devis restent (pièces commerciales) : ils perdent seulement le lien
+          quotes: s.quotes.map((q) => (q.prospectId === id ? { ...q, prospectId: undefined } : q)),
+          ...dirtyMeta(s),
+        })),
+      upsertQuote: (q) => set((s) => ({ quotes: upsertById(s.quotes, { ...q, updatedAt: Date.now() }), ...dirtyMeta(s) })),
+      removeQuote: (id) => set((s) => ({ quotes: s.quotes.filter((q) => q.id !== id), ...dirtyMeta(s) })),
+      upsertSimulation: (sim) => set((s) => ({ simulations: upsertById(s.simulations, { ...sim, updatedAt: Date.now() }), ...dirtyMeta(s) })),
+      removeSimulation: (id) => set((s) => ({ simulations: s.simulations.filter((x) => x.id !== id), ...dirtyMeta(s) })),
+
       addMemories: (m) => set((s) => ({ memories: [...s.memories, ...m], ...dirtyMemories(s) })),
       patchMemory: (id, patch) =>
         set((s) => ({
@@ -434,6 +465,9 @@ export const useWorkspace = create<Store>()(
         tasks: s.tasks,
         memories: s.memories,
         usage: s.usage,
+        prospects: s.prospects,
+        quotes: s.quotes,
+        simulations: s.simulations,
         activeCompany: s.activeCompany,
       }),
       migrate: (persisted) => persisted as Persisted,
@@ -467,7 +501,7 @@ export function migrate(data: Partial<WorkspaceData> | undefined): WorkspaceData
     const e = employees[def.id];
     if (!e) {
       // nouveaux salariés arrivés avec une mise à jour
-      if (!data.version || data.version < WORKSPACE_VERSION) {
+      if (!data.version || data.version < EMPLOYEES_ADDED_IN_VERSION) {
         employees[def.id] = structuredClone(def);
         order.push(def.id);
       }
@@ -529,6 +563,9 @@ export function migrate(data: Partial<WorkspaceData> | undefined): WorkspaceData
       updatedAt: m.updatedAt ?? m.createdAt,
     })),
     usage: data.usage ?? [],
+    prospects: (data.prospects ?? []).map((p) => ({ ...p, companyId: p.companyId ?? GROUP_ID, optOut: p.optOut ?? false, stage: p.stage ?? "nouveau" })),
+    quotes: (data.quotes ?? []).map((q) => ({ ...q, companyId: q.companyId ?? GROUP_ID, lines: q.lines ?? [], discountBp: q.discountBp ?? 0, depositBp: q.depositBp ?? 0 })),
+    simulations: (data.simulations ?? []).map((x) => ({ ...x, companyId: x.companyId ?? GROUP_ID })),
   };
 }
 
@@ -547,6 +584,9 @@ export function snapshot(s: Store): WorkspaceData {
     tasks: s.tasks,
     memories: s.memories,
     usage: s.usage,
+    prospects: s.prospects,
+    quotes: s.quotes,
+    simulations: s.simulations,
   };
 }
 

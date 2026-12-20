@@ -11,6 +11,8 @@ import { useWorkspace } from "@/store/workspace";
 const NAV: { view: View; label: string; icon: string }[] = [
   { view: "dashboard", label: "Tableau de bord", icon: "📊" },
   { view: "team", label: "Équipe", icon: "👥" },
+  { view: "commercial", label: "Commercial", icon: "💼" },
+  { view: "simulator", label: "Simulateur", icon: "🧮" },
   { view: "tasks", label: "Tâches", icon: "✅" },
   { view: "docs", label: "Dossier commun", icon: "📁" },
   { view: "memory", label: "Mémoire", icon: "🧠" },

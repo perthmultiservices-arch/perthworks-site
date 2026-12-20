@@ -1,6 +1,21 @@
 # Avancement
 
-Dernière mise à jour : 20/12/2026.
+Dernière mise à jour : 20/12/2026. **Point de reprise : voir « Prochaine étape » en bas.** Le classement des 32 fonctionnalités V4 est dans `MASTERPLAN.md`.
+
+## Extension V4 — lot 1 (revenus, sans clé externe) — terminé
+
+| Module | État | Vérification |
+|---|---|---|
+| Données v3 : prospects, devis, simulations (migration sans perte ; un salarié supprimé ne revient plus) | fait | 4 tests de migration |
+| Calculs d'argent en centimes entiers, TVA multi-taux, remise répartie sans perte de centime, acompte, solde | fait | tests + navigateur (2 701,50 HT → 3 241,80 TTC, acompte 972,54) |
+| Écran **Commercial** : prospects (note sur 100 expliquée), devis (numérotation par entreprise, export, « marquer envoyé »), tunnel | fait | navigateur |
+| **À récupérer** : opportunités détectées, refus et désinscriptions exclus, relance préparée en brouillon par le commercial | fait | tests + navigateur |
+| Écran **Simulateur** : 3 scénarios, vérifié / hypothèse, seuil, retour sur investissement, creux de trésorerie, risques, courbe, critique par l'analyste | fait | tests + navigateur |
+| Contrôle serveur des nouvelles données + sauvegarde avant une grosse baisse de devis ou prospects | fait | tests |
+| Vue consolidée « Groupe » (toutes les entreprises) dans Commercial et Simulateur | fait | navigateur |
+
+Ce qui n'est **pas** fait dans ce lot : aucun envoi au client (choix volontaire : le patron envoie lui-même), pas d'enrichissement automatique des prospects (demande un service externe), pas encore de factures.
+
 
 ## Phase 1 — terminée
 
@@ -50,4 +65,6 @@ Dernière mise à jour : 20/12/2026.
 
 ## Prochaine étape
 
-Phase 2 (voir `ROADMAP.md`) : missions côté serveur, droits des agents vérifiés par le serveur, automatisations planifiées. Elle demande Upstash Redis.
+1. Sans clé externe : factures (depuis un devis accepté : acompte, avancement, solde) et paiements reçus ; note sur 100 du contrôle qualité ; prompt manager ; coûts par mission et par client.
+2. Avec Upstash Redis : moteur de missions serveur 24 h/24, briefing quotidien du directeur, auto-pilote.
+3. Avec les accès Google : SEO, Gmail.

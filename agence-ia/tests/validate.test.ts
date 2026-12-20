@@ -23,6 +23,9 @@ describe("contrôle des données envoyées", () => {
     expect(validatePutBody({ messages: { general: [{ id: 1 }] } }).ok).toBe(false);
     expect(validatePutBody({ memories: [{ text: "sans id" }] }).ok).toBe(false);
     expect(validatePutBody({ deletedChannels: ["a b"] }).ok).toBe(false);
+    expect(validatePutBody({ meta: { ...meta(), prospects: [{ name: "sans id" }] } }).ok).toBe(false);
+    expect(validatePutBody({ meta: { ...meta(), quotes: "pas une liste" } }).ok).toBe(false);
+    expect(validatePutBody({ meta: { ...meta(), prospects: [{ id: "p1", companyId: "smoko", name: "ok" }] } }).ok).toBe(true);
   });
 
   it("repère une forte baisse avant d'écrire", () => {
@@ -31,6 +34,8 @@ describe("contrôle des données envoyées", () => {
     expect(isLargeShrink({ meta: m, memories: many }, { memories: many.slice(0, 2) })).toBe(true);
     expect(isLargeShrink({ meta: m, memories: many }, { memories: many.slice(0, 9) })).toBe(false);
     expect(isLargeShrink({ meta: null, memories: null }, { memories: [] })).toBe(false);
+    const withQuotes = { ...m, quotes: Array.from({ length: 5 }, (_, i) => ({ id: String(i), companyId: "smoko" })) } as never;
+    expect(isLargeShrink({ meta: withQuotes, memories: [] }, { meta: { ...m, quotes: [] } })).toBe(true);
     const fewerEmployees = { ...m, employees: {} };
     expect(isLargeShrink({ meta: m, memories: [] }, { meta: fewerEmployees })).toBe(true);
   });

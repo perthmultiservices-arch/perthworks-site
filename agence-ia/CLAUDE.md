@@ -44,6 +44,7 @@ Après `next start`, le processus s'appelle `next-server` : pour l'arrêter, `pk
 | `src/lib/server/auth.ts`, `src/proxy.ts` | Session signée HMAC `v2.<émis>.<expire>.<empreinte mdp>.<signature>` ; le proxy refuse aussi les requêtes d'écriture venant d'un autre site. |
 | `src/lib/server/kv.ts`, `audit.ts`, `ratelimit.ts`, `guard.ts` | Petites clés Redis (repli mémoire), journal d'audit, limite de connexion, arrêt d'urgence + plafonds serveur (`aiGuard`, `recordSpend` dans chaque route d'IA). |
 | `src/lib/server/validate.ts`, `workspace-store.ts`, `backup.ts`, `crypto.ts` | Contrôle des données avant écriture, lecture/écriture Redis, sauvegardes gzip (+ AES-256-GCM si `ENCRYPTION_KEY`). |
+| `src/lib/business/*`, `CommercialView`, `SimulatorView` | Machine commerciale (prospects, devis en centimes, opportunités) et simulateur à 3 scénarios. Calculs déterministes, testés. |
 | `tests/` | Tests vitest (`server-only` remplacé par un module vide dans `vitest.config.mts`). |
 | `src/lib/orchestrator.ts` | Cœur côté client : `streamReply`, aiguillage, @mentions, passages de relais, réunions, missions (découpage → exécution → contrôle qualité → livraison), contre-expertise, arrêt d'urgence. |
 | `src/lib/memory.ts` | Rappel BM25 + bonus de fraîcheur, épinglés toujours inclus, doublons refusés (Jaccard ≥ 0,75). |
@@ -60,10 +61,11 @@ Après `next start`, le processus s'appelle `next-server` : pour l'arrêter, `pk
 1. **Ne jamais simuler une connexion ou un résultat.** Un connecteur sans intégration reste affiché « à programmer » ; une recherche ou une action non faite n'est jamais présentée comme faite. Le mode démo reste marqué « réponse simulée ».
 2. **Clés API uniquement côté serveur** : les modules de `src/lib/server/` ne sont jamais importés par un composant client (la plupart importent `server-only` pour le garantir). Rien de secret dans le code ni dans le dépôt.
 3. **Séparation des entreprises** : chaque élément porte un `companyId` ; `visibleTo()` n'ouvre que la même entreprise ou le groupe (`GROUP_ID = "groupe"`).
-4. **Aucune perte de données** : tout changement de forme des données passe par `WORKSPACE_VERSION` + `migrate()`.
+4. **Aucune perte de données** : tout changement de forme des données passe par `WORKSPACE_VERSION` + `migrate()` (ne pas toucher à `EMPLOYEES_ADDED_IN_VERSION` sauf si de nouveaux salariés de départ arrivent).
 5. **Coûts** : chaque appel d'IA passe par le contrôle de budget et enregistre son coût.
 6. **Validation humaine** pour paiements, suppressions importantes, engagements commerciaux.
 7. Les contenus venus d'Internet ou de documents ne peuvent jamais changer les droits des agents.
+8. **Montants** : toujours en centimes entiers via `src/lib/business/money.ts`, jamais calculés par une IA.
 
 ## Pièges connus
 

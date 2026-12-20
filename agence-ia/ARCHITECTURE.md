@@ -32,6 +32,16 @@ Navigateur (React 19, zustand)                Serveur Next.js 16 (Vercel, Node.j
   - `validate.ts` (fonctions pures), `workspace-store.ts`, `backup.ts`, `crypto.ts` : données, sauvegardes, chiffrement ;
   - `providers.ts`, `prompts.ts`, `demo.ts` : modèles, consignes, mode démo.
 
+## Modules métier (V4)
+
+- `src/lib/business/money.ts` : montants en centimes entiers, taux en points de base, lecture des saisies françaises.
+- `src/lib/business/quotes.ts` : totaux de devis (TVA par taux, remise répartie, acompte, solde), numérotation, export.
+- `src/lib/business/crm.ts` : étapes, note des prospects, opportunités à récupérer, chiffres du tunnel.
+- `src/lib/business/simulator.ts` : 3 scénarios mois par mois, risques.
+- `src/lib/business/delegate.ts` : confie un travail à un salarié en message privé (passe par les budgets).
+- Écrans : `src/components/CommercialView.tsx`, `SimulatorView.tsx`, champs de saisie `business/inputs.tsx`.
+- Données dans `agence:meta` : `prospects`, `quotes`, `simulations` (chacun porte un `companyId`).
+
 ## Stockage Redis
 
 | Clé | Contenu |

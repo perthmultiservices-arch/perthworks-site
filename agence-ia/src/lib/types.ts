@@ -220,6 +220,95 @@ export interface Settings {
   onboarded: boolean;
 }
 
+/* ---------- Machine commerciale (CRM, devis) ---------- */
+
+export type ProspectStage = "nouveau" | "contacte" | "qualifie" | "proposition" | "gagne" | "perdu";
+
+export interface Prospect {
+  id: string;
+  companyId: string;
+  name: string;
+  contact?: string;
+  email?: string;
+  phone?: string;
+  sector?: string;
+  source?: string;
+  /** Besoin exprimé par le prospect. */
+  need?: string;
+  /** Budget annoncé, en centimes. */
+  budgetCents?: number;
+  /** Échéance du projet du prospect (AAAA-MM-JJ). */
+  deadline?: string;
+  stage: ProspectStage;
+  /** Refus ou désinscription : plus aucune relance proposée. */
+  optOut: boolean;
+  lastContactAt?: number;
+  /** Prochaine action prévue (AAAA-MM-JJ). */
+  nextActionAt?: string;
+  nextAction?: string;
+  notes?: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export type QuoteStatus = "brouillon" | "envoye" | "accepte" | "refuse" | "expire";
+
+export interface QuoteLine {
+  id: string;
+  label: string;
+  /** Quantité en millièmes (1 = 1000) pour rester exact avec les décimales. */
+  qtyMilli: number;
+  unitCents: number;
+  /** Taux de TVA en points de base (20 % = 2000). */
+  vatBp: number;
+}
+
+export interface Quote {
+  id: string;
+  companyId: string;
+  prospectId?: string;
+  number: string;
+  title: string;
+  currency: string;
+  lines: QuoteLine[];
+  /** Remise globale en points de base sur le total HT (10 % = 1000). */
+  discountBp: number;
+  /** Acompte demandé en points de base du TTC (30 % = 3000). */
+  depositBp: number;
+  status: QuoteStatus;
+  createdAt: number;
+  updatedAt: number;
+  sentAt?: number;
+  /** Date de fin de validité (AAAA-MM-JJ). */
+  validUntil?: string;
+  notes?: string;
+}
+
+/* ---------- Simulateur stratégique ---------- */
+
+export type SimInputKey = "price" | "volume" | "unitCost" | "fixedCosts" | "investment" | "months" | "rampMonths";
+
+export interface SimInput {
+  /** Valeur réaliste. Montants en centimes, volume en unités par mois, durées en mois. */
+  value: number;
+  /** Vrai si la valeur vient d'une donnée vérifiée (facture, devis fournisseur, historique). */
+  verified: boolean;
+  source?: string;
+}
+
+export interface Simulation {
+  id: string;
+  companyId: string;
+  title: string;
+  currency: string;
+  inputs: Record<SimInputKey, SimInput>;
+  /** Écart des scénarios en % (ex. 30 : pessimiste −30 % de volume, optimiste +30 %). */
+  spreadPct: number;
+  notes?: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
 export interface WorkspaceData {
   version: number;
   updatedAt: number;
@@ -233,6 +322,9 @@ export interface WorkspaceData {
   tasks: Task[];
   memories: Memory[];
   usage: UsageRecord[];
+  prospects: Prospect[];
+  quotes: Quote[];
+  simulations: Simulation[];
 }
 
 /* ---------- Échanges avec le serveur ---------- */

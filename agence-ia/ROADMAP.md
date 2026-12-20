@@ -1,5 +1,7 @@
 # Feuille de route par phases
 
+> Le classement détaillé des 32 fonctionnalités V4 (priorité, valeur, dépendances, complexité, état) est dans `MASTERPLAN.md`. Les phases ci-dessous restent le découpage général.
+
 Ordre décidé : chaque phase s'appuie sur la précédente. Les correspondances avec les modules A à J de `docs/FEUILLE-DE-ROUTE.md` sont indiquées.
 
 ## Phase 1 — Audit, stabilité, sécurité, architecture, sauvegarde ✅
@@ -15,6 +17,8 @@ Livrée le 20/12/2026. Détail : `CHANGELOG.md` et `SECURITY.md`. Couvre une par
 - **Il faudra** : Upstash Redis (obligatoire), éventuellement Upstash Vector et une clé de plongement.
 
 ## Phase 3 — CRM, Gmail, SEO
+
+- **Avancé (V4 lot 1)** : CRM, devis, opportunités à récupérer, simulateur. Reste ce qui demande des accès externes.
 
 - CRM et prospection par entreprise (module C), validation humaine avant tout envoi.
 - Connexion Google : Gmail, Agenda, Drive, Search Console, Analytics, Fiche Google (module A), jetons chiffrés avec `ENCRYPTION_KEY`.

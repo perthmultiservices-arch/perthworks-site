@@ -9,6 +9,8 @@ import MeetingDialog from "./MeetingDialog";
 import MemoryView from "./MemoryView";
 import ProfileEditor from "./ProfileEditor";
 import SettingsView from "./SettingsView";
+import CommercialView from "./CommercialView";
+import SimulatorView from "./SimulatorView";
 import Sidebar from "./Sidebar";
 import TasksView from "./TasksView";
 import TeamView from "./TeamView";
@@ -116,6 +118,10 @@ export default function AppShell() {
         return <ConnectorsView />;
       case "settings":
         return <SettingsView />;
+      case "commercial":
+        return <CommercialView />;
+      case "simulator":
+        return <SimulatorView />;
       default:
         return channelId && channels[channelId] ? <ChannelView channelId={channelId} /> : null;
     }

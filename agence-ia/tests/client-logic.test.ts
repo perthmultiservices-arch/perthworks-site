@@ -49,3 +49,35 @@ describe("migration sans perte", () => {
     expect(migrate(undefined).companies.length).toBeGreaterThan(0);
   });
 });
+
+describe("migration vers la version 3", () => {
+  it("ajoute prospects, devis et simulations vides à une sauvegarde v2", () => {
+    const v2 = JSON.parse(JSON.stringify(createDefaultWorkspace()));
+    v2.version = 2;
+    delete v2.prospects;
+    delete v2.quotes;
+    delete v2.simulations;
+    const out = migrate(v2);
+    expect(out.version).toBe(3);
+    expect(out.prospects).toEqual([]);
+    expect(out.quotes).toEqual([]);
+    expect(out.simulations).toEqual([]);
+  });
+
+  it("ne fait pas revenir un salarié supprimé par le patron", () => {
+    const v2 = JSON.parse(JSON.stringify(createDefaultWorkspace()));
+    v2.version = 2;
+    delete v2.employees.clara;
+    v2.employeeOrder = v2.employeeOrder.filter((id: string) => id !== "clara");
+    expect(migrate(v2).employees.clara).toBeUndefined();
+  });
+
+  it("garde les pièces commerciales existantes", () => {
+    const data = createDefaultWorkspace();
+    data.prospects = [{ id: "p1", companyId: "smoko", name: "Client", stage: "qualifie", optOut: true, createdAt: 1, updatedAt: 1 }];
+    data.quotes = [{ id: "q1", companyId: "smoko", number: "D-2026-001", title: "Site", currency: "EUR", lines: [], discountBp: 0, depositBp: 0, status: "envoye", createdAt: 1, updatedAt: 1 }];
+    const out = migrate(JSON.parse(JSON.stringify(data)));
+    expect(out.prospects[0].optOut).toBe(true);
+    expect(out.quotes[0].number).toBe("D-2026-001");
+  });
+});
