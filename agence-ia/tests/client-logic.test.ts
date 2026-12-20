@@ -1,0 +1,51 @@
+import { describe, expect, it } from "vitest";
+import { checkBudget } from "@/lib/budget";
+import { isDuplicate } from "@/lib/memory";
+import { migrate } from "@/store/workspace";
+import { createDefaultWorkspace } from "@/lib/defaults";
+import type { Budgets, Memory, UsageRecord } from "@/lib/types";
+
+const budgets = { daily: 5, monthly: 50, perCompanyMonthly: 0, perMeeting: 0, alertAt: 80 } as Budgets;
+const rec = (cost: number): UsageRecord =>
+  ({ id: String(Math.random()), at: Date.now(), companyId: "groupe", provider: "openai", model: "x", inputTokens: 0, outputTokens: 0, cost, purpose: "chat" }) as UsageRecord;
+
+describe("budget", () => {
+  it("laisse passer sous le plafond, prévient vers 80 %, suspend au plafond", () => {
+    expect(checkBudget(budgets, [rec(1)], { companyId: "groupe" })).toEqual({ ok: true, warnings: [] });
+    const warn = checkBudget(budgets, [rec(4.2)], { companyId: "groupe" });
+    expect(warn.ok && warn.warnings.length).toBeGreaterThan(0);
+    expect(checkBudget(budgets, [rec(5)], { companyId: "groupe" }).ok).toBe(false);
+  });
+
+  it("respecte le budget propre d'un salarié", () => {
+    const usage = [{ ...rec(2), employeeId: "e1" }];
+    const v = checkBudget(budgets, usage, { companyId: "groupe", employee: { id: "e1", firstName: "Léa", dailyBudget: 2 } });
+    expect(v.ok).toBe(false);
+  });
+});
+
+describe("mémoire", () => {
+  it("refuse un souvenir en double", () => {
+    const mems = [{ id: "1", text: "Le client préfère les visuels bleus et sobres" }] as Memory[];
+    expect(isDuplicate("Le client préfère les visuels bleus et sobres.", mems)).toBe(true);
+    expect(isDuplicate("Budget publicitaire fixé à 2000 euros", mems)).toBe(false);
+  });
+});
+
+describe("migration sans perte", () => {
+  it("garde toutes les données existantes", () => {
+    const data = createDefaultWorkspace();
+    const firstChannel = Object.keys(data.channels)[0];
+    data.messages[firstChannel] = [{ id: "m1", channelId: firstChannel, content: "bonjour", createdAt: 1 } as never];
+    data.memories = [{ id: "s1", text: "souvenir" } as never];
+    const out = migrate(JSON.parse(JSON.stringify(data)));
+    expect(out.messages[firstChannel]).toHaveLength(1);
+    expect(out.memories.map((m) => m.id)).toContain("s1");
+    expect(Object.keys(out.employees).length).toBeGreaterThanOrEqual(Object.keys(data.employees).length);
+    expect(out.companies.length).toBe(data.companies.length);
+  });
+
+  it("repart des données de départ si rien n'est lisible", () => {
+    expect(migrate(undefined).companies.length).toBeGreaterThan(0);
+  });
+});

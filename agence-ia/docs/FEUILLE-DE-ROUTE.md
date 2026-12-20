@@ -97,10 +97,15 @@ Navigateur (Next.js / React)                     Serveur (fonctions Vercel)
 ### Sécurité en place
 
 - Les clés API sont **uniquement côté serveur**, dans les variables Vercel, chiffrées au repos par Vercel. Le navigateur ne les reçoit jamais.
-- Tout l'espace est protégé par `proxy.ts` :
+- Tout l'espace est protégé par `proxy.ts` (détails dans `SECURITY.md`) :
   - mot de passe obligatoire en production (accès bloqué tant qu'il n'est pas défini) ;
-  - cookie de session `httpOnly`, valable 30 jours, contenant une empreinte du mot de passe et de `SESSION_SECRET` (jamais le mot de passe lui-même) ;
-  - comparaison à temps constant et pause de 400 ms contre les essais en rafale.
+  - **session signée** (HMAC-SHA256 avec `SESSION_SECRET` d'au moins 32 caractères), expiration vérifiée par le serveur (30 jours), révoquée si le mot de passe ou le secret change ;
+  - **blocage** après 5 essais ratés en 15 minutes par adresse ;
+  - **anti-CSRF** : toute requête qui modifie quelque chose doit venir de l'appli elle-même ;
+  - en-têtes de sécurité (CSP, interdiction d'encadrer la page, HSTS…).
+- **Serveur maître des garde-fous** : arrêt d'urgence et plafonds de dépense (jour / mois) appliqués par le serveur à chaque appel d'IA, même si l'appli est contournée.
+- **Données protégées** : contrôle de forme avant toute écriture, sauvegarde automatique (toutes les 6 h et avant chaque grosse baisse), restauration protégée contre les appareils en retard, sauvegardes chiffrées si `ENCRYPTION_KEY` est défini.
+- **Journal d'audit** des actions sensibles, visible dans Réglages → Sécurité.
 - **Anti-injection** :
   - chaque consigne précise que tout contenu venant d'internet, d'un document ou d'un message transféré est une **donnée**, jamais une instruction ;
   - les salariés n'ont **aucun outil qui agit** (seulement la recherche web en lecture), donc un contenu piégé ne peut ni envoyer, ni payer, ni supprimer quoi que ce soit ;
@@ -118,7 +123,8 @@ Navigateur (Next.js / React)                     Serveur (fonctions Vercel)
 
 - **Les missions et réunions tournent dans l'onglet du navigateur.** Si tu fermes la page, la séance est marquée « arrêtée » et un bouton *Recommencer* apparaît. Les missions en arrière-plan sont le module B ci-dessous.
 - **Un seul mot de passe**, pas de comptes séparés ni de rôles : voir le module G.
-- **Synchronisation** : si deux appareils modifient le même élément au même moment, le dernier enregistré l'emporte.
+- **Synchronisation** : si deux appareils modifient le même élément au même moment, le dernier enregistré l'emporte (sauf après une restauration : les appareils en retard sont alors obligés de recharger).
+- **Sans Redis**, le journal d'audit, les compteurs de dépense, l'arrêt d'urgence et le blocage des connexions vivent dans la mémoire d'un seul serveur.
 - **Coûts** : ils sont calculés avec les jetons réels et des prix indicatifs (llm-stats.com, déc. 2026). Les modèles sans prix public (`grok-latest`, `gemini-pro-latest`, Perplexity Sonar…) ne sont pas comptés ; le tableau de bord le signale. Le montant facturé par chaque fournisseur fait foi.
 - **Ollama** doit être joignable depuis Internet (`OLLAMA_BASE_URL`), car Vercel ne voit pas ton ordinateur.
 - **Recherche web** : elle n'existe pas pour DeepSeek et Ollama. Perplexity cherche toujours.
@@ -218,7 +224,10 @@ Les durées sont des estimations de développement, **marge de sécurité de 30 
   - **Upstash Vector** (offre gratuite) ;
   - une clé pour un modèle de plongement (OpenAI ou Google, déjà prévues).
 
-### I. Chiffrement des secrets saisis dans l'appli et sauvegardes automatiques — ~2 j
+### I. Chiffrement des secrets saisis dans l'appli et sauvegardes automatiques — ~2 j (en partie fait)
+
+- **Fait (phase 1)** : chiffrement AES-256-GCM (`src/lib/server/crypto.ts`), sauvegardes automatiques compressées/chiffrées dans Redis avec restauration (Réglages → Sauvegarde).
+- **Reste** : chiffrer les jetons OAuth quand les connecteurs existeront ; copie des sauvegardes hors de Redis (Vercel Blob).
 
 - **Travail** :
   - chiffrement AES-GCM des jetons OAuth et des clés saisies via l'appli ;
@@ -227,7 +236,10 @@ Les durées sont des estimations de développement, **marge de sécurité de 30 
   - une variable `ENCRYPTION_KEY` (32 octets aléatoires, générés une fois) ;
   - Vercel Blob (voir D).
 
-### J. Journal d'audit — ~2 j
+### J. Journal d'audit — ~2 j (en partie fait)
+
+- **Fait (phase 1)** : connexions, blocages, arrêt d'urgence, plafonds, sauvegardes, restaurations, envois refusés (`src/lib/server/audit.ts`, Réglages → Sécurité).
+- **Reste** : export, actions des agents et validations quand elles existeront.
 
 - **Travail** : journal non modifiable de chaque action sensible (connexion, changement d'autorisation, validation, envoi, suppression), consultable et exportable.
 - **Il te faut** : Upstash Redis (déjà prévu).

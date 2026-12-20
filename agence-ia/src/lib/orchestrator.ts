@@ -37,7 +37,22 @@ const S = () => useWorkspace.getState();
 /** Requêtes d'IA en cours → canal concerné */
 const controllers = new Map<AbortController, string>();
 
-export function emergencyStop() {
+/** Prévient le serveur : l'arrêt vaut alors pour tous les appareils et bloque aussi les appels directs. */
+async function sendHalt(halted: boolean) {
+  try {
+    const res = await fetch("/api/control", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ halted }),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+/** Arrête tout dans cet onglet (sans prévenir le serveur). */
+export function haltLocally() {
   const s = S();
   s.setHalted(true);
   for (const c of controllers.keys()) c.abort();
@@ -46,6 +61,12 @@ export function emergencyStop() {
     if (ch.meeting?.status === "running") s.updateMeeting(ch.id, { status: "stopped" });
   }
   useWorkspace.setState({ typing: {}, busy: {} });
+}
+
+/** Arrêt d'urgence : tout s'arrête ici tout de suite, puis sur le serveur et les autres appareils. */
+export async function emergencyStop(): Promise<boolean> {
+  haltLocally();
+  return sendHalt(true);
 }
 
 /** Arrête ce qui tourne dans un seul canal (réunion, mission ou réponses en chaîne). */
@@ -57,8 +78,11 @@ export function stopChannel(channelId: string) {
 }
 const stoppedChannels = new Set<string>();
 
-export function resumeWork() {
-  S().setHalted(false);
+/** Reprise : le serveur doit accepter avant que l'équipe reparte. */
+export async function resumeWork(): Promise<boolean> {
+  const ok = await sendHalt(false);
+  if (ok) S().setHalted(false);
+  return ok;
 }
 
 const halted = () => S().halted;
@@ -218,6 +242,7 @@ export async function streamReply(channelId: string, employeeId: string, opts: R
       const err = (await res.json().catch(() => null)) as { error?: string } | null;
       const msg = err?.error ?? `Erreur ${res.status}`;
       S().patchMessage(channelId, id, { status: "error", error: msg, content: "" });
+      if (res.status === 423) haltLocally(); // arrêt d'urgence enclenché depuis un autre appareil
       return { ok: false, text: "", messageId: id };
     }
     const modelId = res.headers.get("X-Model") ?? undefined;

@@ -1,20 +1,44 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { passwordConfigured, safeEqual, SESSION_COOKIE, sessionToken } from "@/lib/server/auth";
+import { passwordConfigured, SESSION_COOKIE, sessionSecret, verifySession } from "@/lib/server/auth";
 
 /**
- * Protège tout l'espace par mot de passe (WORKSPACE_PASSWORD).
- * En ligne sans mot de passe, l'accès est bloqué : sinon n'importe qui
+ * Protège tout l'espace par mot de passe (WORKSPACE_PASSWORD) et session signée (SESSION_SECRET).
+ * En ligne sans mot de passe ni secret, l'accès est bloqué : sinon n'importe qui
  * pourrait utiliser tes clés API.
+ * Les requêtes qui modifient quelque chose (POST, PUT, DELETE…) doivent venir de l'appli
+ * elle-même (contrôle de l'origine, contre les sites piégés).
  */
+
+const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
+
+function sameOrigin(request: NextRequest): boolean {
+  const origin = request.headers.get("origin");
+  if (!origin) {
+    // Navigateurs récents : Sec-Fetch-Site indique si la requête vient d'un autre site.
+    const site = request.headers.get("sec-fetch-site");
+    return !site || site === "same-origin" || site === "none";
+  }
+  try {
+    return new URL(origin).host === (request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? request.nextUrl.host);
+  } catch {
+    return false;
+  }
+}
+
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  const isApi = pathname.startsWith("/api/");
+
+  if (isApi && !SAFE_METHODS.has(request.method) && !sameOrigin(request)) {
+    return NextResponse.json({ error: "Requête refusée : elle ne vient pas de l'appli." }, { status: 403 });
+  }
+
   if (pathname === "/login" || pathname.startsWith("/api/login")) return NextResponse.next();
 
-  const isApi = pathname.startsWith("/api/");
   const deny = (reason: "setup" | "auth") => {
     if (isApi) {
       return NextResponse.json(
-        { error: reason === "setup" ? "Espace non configuré : ajoute WORKSPACE_PASSWORD." : "Non connecté." },
+        { error: reason === "setup" ? "Espace non configuré : ajoute WORKSPACE_PASSWORD et SESSION_SECRET." : "Non connecté." },
         { status: 401 },
       );
     }
@@ -27,9 +51,9 @@ export async function proxy(request: NextRequest) {
   if (!passwordConfigured()) {
     return process.env.NODE_ENV === "production" ? deny("setup") : NextResponse.next();
   }
+  if (!sessionSecret()) return deny("setup");
 
-  const token = request.cookies.get(SESSION_COOKIE)?.value ?? "";
-  if (token && safeEqual(token, await sessionToken())) return NextResponse.next();
+  if (await verifySession(request.cookies.get(SESSION_COOKIE)?.value)) return NextResponse.next();
   return deny("auth");
 }
 

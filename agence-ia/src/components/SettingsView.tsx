@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { SecurityCard, ServerBackups } from "./SecurityPanel";
 import { Button, download, Field, inputCls, PageHeader } from "./ui";
 import { GROUP_ID, type Budgets, type Company, type WorkspaceData } from "@/lib/types";
 import { snapshot, useWorkspace } from "@/store/workspace";
@@ -209,6 +210,14 @@ export default function SettingsView() {
                 Réinitialiser l&apos;espace
               </Button>
             </div>
+            <div className="border-t border-slate-100 pt-4">
+              <h3 className="mb-2 text-sm font-bold">Sauvegardes sur le serveur</h3>
+              <ServerBackups />
+            </div>
+          </Card>
+
+          <Card title="Sécurité" description="État réel lu sur le serveur : protection de l'accès, chiffrement, plafonds de dépense et journal des actions sensibles.">
+            <SecurityCard />
           </Card>
 
           <Card title="Session">

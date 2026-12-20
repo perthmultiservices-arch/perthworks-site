@@ -1,4 +1,5 @@
 import { generateText } from "ai";
+import { aiGuard, recordSpend } from "@/lib/server/guard";
 import { getFastModel, isDemo } from "@/lib/server/providers";
 import type { UsageReport } from "@/lib/types";
 
@@ -22,6 +23,8 @@ export async function POST(request: Request) {
     });
   }
 
+  const blocked = await aiGuard(request);
+  if (blocked) return blocked;
   const fast = getFastModel();
   if (!fast) return Response.json({ summary: null }, { status: 503 });
 
@@ -37,6 +40,7 @@ Supprime les politesses et les détails sans suite.`,
       abortSignal: request.signal,
     });
     const usage: UsageReport = { provider: fast.provider, model: fast.id, inputTokens: u.inputTokens ?? 0, outputTokens: u.outputTokens ?? 0 };
+    await recordSpend(usage);
     return Response.json({ summary: text.trim(), usage });
   } catch {
     return Response.json({ summary: null }, { status: 502 });

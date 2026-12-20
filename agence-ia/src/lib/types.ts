@@ -297,4 +297,13 @@ export interface StatusResponse {
   storage: boolean;
   auth: boolean;
   demo: boolean;
+  /** Arrêt d'urgence enclenché sur le serveur (partagé entre tous les appareils) */
+  halted?: boolean;
+  security?: {
+    /** ok = SESSION_SECRET solide ; dev = secret de développement (sur ton ordinateur seulement) */
+    sessionSecret: "ok" | "dev" | "missing";
+    encryption: "ok" | "missing" | "invalid";
+    /** compteurs et journaux partagés par Redis (sinon gardés en mémoire du serveur) */
+    sharedKv: boolean;
+  };
 }

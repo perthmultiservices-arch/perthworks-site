@@ -1,4 +1,5 @@
 import { generateText } from "ai";
+import { aiGuard, recordSpend } from "@/lib/server/guard";
 import { getFastModel, isDemo } from "@/lib/server/providers";
 import { MEMORY_CATEGORIES as CATEGORIES, type RosterItem, type UsageReport } from "@/lib/types";
 
@@ -27,6 +28,7 @@ export async function POST(request: Request) {
     return Response.json({ memories: text ? [{ text: `${body.bossName} a demandé : ${text}`, scope: "team", category: "projet" }] : [] });
   }
 
+  if (await aiGuard(request)) return Response.json({ memories: [] });
   const fast = getFastModel();
   if (!fast) return Response.json({ memories: [] });
 
@@ -47,6 +49,7 @@ S'il n'y a rien à retenir, réponds exactement : RIEN`,
       abortSignal: request.signal,
     });
     const usage: UsageReport = { provider: fast.provider, model: fast.id, inputTokens: u.inputTokens ?? 0, outputTokens: u.outputTokens ?? 0 };
+    await recordSpend(usage);
     if (/^\s*RIEN\s*$/i.test(text)) return Response.json({ memories: [], usage });
     const memories = text
       .split("\n")

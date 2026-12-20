@@ -2,6 +2,7 @@ import { stepCountIs, streamText } from "ai";
 import { PROVIDERS } from "@/lib/models";
 import { buildMessages, buildSystemPrompt } from "@/lib/server/prompts";
 import { demoReply } from "@/lib/server/demo";
+import { aiGuard, recordSpend } from "@/lib/server/guard";
 import { getModel, hasKey, isDemo, pickSubstitute, webSearchTools } from "@/lib/server/providers";
 import type { ChatRequest, ProviderId, UsageReport } from "@/lib/types";
 
@@ -14,6 +15,26 @@ export const maxDuration = 300;
  */
 const SEP = "\u0000";
 /** Mode démo : pause entre deux mots (ms), pour régler la vitesse de frappe simulée */
+/** Contrôle de forme minimal : une requête incomplète est refusée proprement (400) au lieu de faire planter le serveur. */
+function chatRequestComplete(b: ChatRequest | null): boolean {
+  const isObj = (v: unknown) => typeof v === "object" && v !== null;
+  return (
+    isObj(b) &&
+    isObj(b!.employee) &&
+    typeof b!.employee.provider === "string" &&
+    Boolean(PROVIDERS[b!.employee.provider]) &&
+    typeof b!.employee.firstName === "string" &&
+    isObj(b!.settings) &&
+    isObj(b!.company) &&
+    typeof b!.company.name === "string" &&
+    isObj(b!.channel) &&
+    Array.isArray(b!.roster) &&
+    Array.isArray(b!.docs) &&
+    Array.isArray(b!.history) &&
+    b!.history.every((h) => isObj(h) && typeof h.content === "string")
+  );
+}
+
 const DEMO_DELAY_MS = Math.min(200, Math.max(0, Number(process.env.DEMO_DELAY_MS) || 10));
 
 function friendlyError(err: unknown): string {
@@ -53,16 +74,29 @@ function streamDemo(req: ChatRequest): Response {
   );
 }
 
+/** Taille maximale d'une demande (historique + documents + mémoire) : 1,5 Mo de texte. */
+const MAX_REQUEST_CHARS = 1_500_000;
+const MAX_HISTORY = 400;
+
 export async function POST(request: Request) {
+  const raw = await request.text().catch(() => "");
+  if (raw.length > MAX_REQUEST_CHARS) {
+    return Response.json({ error: "Demande trop longue : résume le fil ou réduis les documents joints." }, { status: 413 });
+  }
   let body: ChatRequest;
   try {
-    body = (await request.json()) as ChatRequest;
+    body = JSON.parse(raw) as ChatRequest;
   } catch {
     return Response.json({ error: "Requête invalide." }, { status: 400 });
   }
-  if (!body?.employee?.provider || !PROVIDERS[body.employee.provider] || !Array.isArray(body.history)) {
+  if (!chatRequestComplete(body)) {
     return Response.json({ error: "Requête incomplète." }, { status: 400 });
   }
+  if (body.history.length > MAX_HISTORY) body.history = body.history.slice(-MAX_HISTORY);
+
+  // Garde-fous serveur (arrêt d'urgence partagé, plafonds de dépense), même en mode démo pour l'arrêt.
+  const blocked = await aiGuard(request);
+  if (blocked) return blocked;
 
   if (isDemo()) return streamDemo(body);
 
@@ -118,6 +152,7 @@ export async function POST(request: Request) {
         }
         const u = await result.totalUsage;
         const usage: UsageReport = { provider, model: id, inputTokens: u.inputTokens ?? 0, outputTokens: u.outputTokens ?? 0 };
+        await recordSpend(usage);
         controller.enqueue(encoder.encode(`${SEP}USAGE:${JSON.stringify(usage)}`));
       } catch (err) {
         if (!request.signal.aborted && !failed) controller.enqueue(encoder.encode(`${SEP}ERR:${friendlyError(err)}`));

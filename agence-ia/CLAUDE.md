@@ -11,6 +11,7 @@ npm install
 cp .env.example .env.local      # puis remplir au moins WORKSPACE_PASSWORD et une clé d'IA
 npm run dev                     # http://localhost:3000
 npx tsc --noEmit                # contrôle des types (aussi : npm run lint)
+npm test                        # tests automatiques (vitest, dossier tests/)
 npm run build                   # doit passer avant chaque commit
 DEMO_MODE=1 WORKSPACE_PASSWORD=essai npm run dev   # tout tester sans clé, réponses simulées
 ```
@@ -35,11 +36,15 @@ Après `next start`, le processus s'appelle `next-server` : pour l'arrêter, `pk
 | `src/app/api/memory` | Extrait les souvenirs d'un échange (« portée \| catégorie \| info »). |
 | `src/app/api/summarize` | Résumé glissant des longs fils. |
 | `src/app/api/workspace` | Lecture / écriture du stockage Redis (`agence:meta`, `agence:memories`, `agence:usage`, `agence:msgs:<canal>`). |
-| `src/app/api/status`, `login` | État des clés et connecteurs ; connexion par mot de passe. |
+| `src/app/api/status`, `login` | État des clés, connecteurs et sécurité ; connexion par mot de passe (blocage après 5 échecs). |
+| `src/app/api/control`, `audit`, `backups` | Arrêt d'urgence et plafonds côté serveur ; journal d'audit ; sauvegardes du serveur (liste, création, téléchargement, restauration). |
 | `src/lib/server/providers.ts` | Modèles, clés présentes, remplaçant automatique (`pickSubstitute`), recherche web. |
 | `src/lib/server/prompts.ts` | Prompt système de chaque salarié (personnage, entreprise, docs, mémoire, règles). |
 | `src/lib/server/demo.ts` | Réponses simulées par métier pour `DEMO_MODE=1` (`DEMO_DELAY_MS` règle la vitesse). |
-| `src/lib/server/auth.ts`, `src/proxy.ts` | Cookie `agence_session` (empreinte SHA-256 du mot de passe + `SESSION_SECRET`). |
+| `src/lib/server/auth.ts`, `src/proxy.ts` | Session signée HMAC `v2.<émis>.<expire>.<empreinte mdp>.<signature>` ; le proxy refuse aussi les requêtes d'écriture venant d'un autre site. |
+| `src/lib/server/kv.ts`, `audit.ts`, `ratelimit.ts`, `guard.ts` | Petites clés Redis (repli mémoire), journal d'audit, limite de connexion, arrêt d'urgence + plafonds serveur (`aiGuard`, `recordSpend` dans chaque route d'IA). |
+| `src/lib/server/validate.ts`, `workspace-store.ts`, `backup.ts`, `crypto.ts` | Contrôle des données avant écriture, lecture/écriture Redis, sauvegardes gzip (+ AES-256-GCM si `ENCRYPTION_KEY`). |
+| `tests/` | Tests vitest (`server-only` remplacé par un module vide dans `vitest.config.mts`). |
 | `src/lib/orchestrator.ts` | Cœur côté client : `streamReply`, aiguillage, @mentions, passages de relais, réunions, missions (découpage → exécution → contrôle qualité → livraison), contre-expertise, arrêt d'urgence. |
 | `src/lib/memory.ts` | Rappel BM25 + bonus de fraîcheur, épinglés toujours inclus, doublons refusés (Jaccard ≥ 0,75). |
 | `src/lib/budget.ts` | Plafonds jour / mois / entreprise / réunion / salarié, alerte, suspension. |
@@ -68,9 +73,10 @@ Après `next start`, le processus s'appelle `next-server` : pour l'arrêter, `pk
 
 ## Tester
 
-- Contrôle minimum : `npx tsc --noEmit` puis `npm run build`.
+- Contrôle minimum : `npx tsc --noEmit`, `npm test`, puis `npm run build`.
+- Dans une route, ne jamais exporter autre chose que les champs prévus par Next (GET, POST, runtime…) : les constantes partagées vont dans `src/lib`.
 - Parcours complet : lancer en `DEMO_MODE=1`, puis piloter avec Playwright (connexion, message dans #général, @mention, mission, arrêt d'urgence, changement d'entreprise, mobile).
 
 ## Prochaines étapes
 
-Voir `docs/FEUILLE-DE-ROUTE.md`. Ordre conseillé : A (connexion Google) + I (chiffrement des secrets), C (CRM), B (missions en arrière-plan), E (SEO), D (studio), F (finances), G + J (comptes et journal d'audit), H (recherche sémantique).
+Plan général : `MASTERPLAN.md` et `ROADMAP.md` (phases 1 à 7), avancement : `PROGRESS.md`. Détail des modules : `docs/FEUILLE-DE-ROUTE.md`. Ordre conseillé : A (connexion Google) + I (chiffrement des secrets), C (CRM), B (missions en arrière-plan), E (SEO), D (studio), F (finances), G + J (comptes et journal d'audit), H (recherche sémantique).

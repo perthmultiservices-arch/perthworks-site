@@ -49,7 +49,7 @@ function LoginForm() {
                 Ajoute <code className="rounded bg-slate-100 px-1">WORKSPACE_PASSWORD</code> avec le mot de passe de ton choix.
               </li>
               <li>
-                Ajoute aussi <code className="rounded bg-slate-100 px-1">SESSION_SECRET</code> (une longue phrase au hasard).
+                Ajoute aussi <code className="rounded bg-slate-100 px-1">SESSION_SECRET</code> (une longue phrase au hasard, <b>au moins 32 caractères</b> ; sans elle la connexion est refusée).
               </li>
               <li>
                 Va dans <b>Deployments</b> et clique sur <b>Redeploy</b>.

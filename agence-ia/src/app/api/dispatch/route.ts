@@ -1,4 +1,5 @@
 import { generateText } from "ai";
+import { aiGuard, recordSpend } from "@/lib/server/guard";
 import { getFastModel, isDemo } from "@/lib/server/providers";
 import type { RosterItem, UsageReport } from "@/lib/types";
 
@@ -56,7 +57,8 @@ export async function POST(request: Request) {
   const { message, roster, recent, facilitator } = body;
   const valid = new Set(roster.map((r) => r.id));
 
-  const fast = isDemo() ? null : getFastModel();
+  // garde-fou serveur : si l'IA est bloquée, on aiguille par mots-clés (gratuit) ; la réponse sera refusée ensuite
+  const fast = isDemo() || (await aiGuard(request)) ? null : getFastModel();
   if (!fast) return Response.json({ ids: heuristic(message, roster, facilitator), via: "mots-clés" });
 
   try {
@@ -72,6 +74,7 @@ Réponds UNIQUEMENT avec les identifiants séparés par des virgules, sans rien 
       abortSignal: request.signal,
     });
     const usage: UsageReport = { provider: fast.provider, model: fast.id, inputTokens: u.inputTokens ?? 0, outputTokens: u.outputTokens ?? 0 };
+    await recordSpend(usage);
     const ids = Array.from(new Set((text.toLowerCase().match(/[a-z0-9_-]+/g) ?? []).filter((id) => valid.has(id)))).slice(0, 3);
     if (ids.length > 0) return Response.json({ ids, via: fast.id, usage });
   } catch {

@@ -37,6 +37,7 @@ export default function Sidebar() {
   const typing = useWorkspace((s) => s.typing);
   const status = useWorkspace((s) => s.status);
   const halted = useWorkspace((s) => s.halted);
+  const [ctrlError, setCtrlError] = useState<string | null>(null);
   const busy = useWorkspace((s) => s.busy);
   const sync = useWorkspace((s) => s.sync);
   const agencyName = useWorkspace((s) => s.settings.agencyName);
@@ -177,13 +178,23 @@ export default function Sidebar() {
 
       <div className="space-y-2 border-t border-white/10 p-3">
         {halted ? (
-          <button onClick={resumeWork} className="w-full rounded-lg bg-emerald-600 py-2 text-sm font-bold text-white hover:bg-emerald-500">
+          <button
+            onClick={async () => {
+              setCtrlError(null);
+              if (!(await resumeWork())) setCtrlError("Le serveur ne répond pas : l'arrêt reste enclenché. Réessaie dans un instant.");
+            }}
+            className="w-full rounded-lg bg-emerald-600 py-2 text-sm font-bold text-white hover:bg-emerald-500"
+          >
             ▶ Reprendre le travail
           </button>
         ) : (
           <button
             onClick={() => {
-              if (!anyBusy || confirm("Arrêter immédiatement toutes les réponses, réunions et missions en cours ?")) emergencyStop();
+              if (anyBusy && !confirm("Arrêter immédiatement toutes les réponses, réunions et missions en cours ?")) return;
+              setCtrlError(null);
+              void emergencyStop().then((ok) => {
+                if (!ok) setCtrlError("Arrêté dans cet onglet, mais le serveur n'a pas été prévenu : les autres appareils continuent.");
+              });
             }}
             className={`w-full rounded-lg py-2 text-sm font-bold text-white transition ${anyBusy ? "bg-red-600 hover:bg-red-500" : "bg-red-900/60 hover:bg-red-700"}`}
             title="Interrompt toutes les IA en cours et bloque les nouvelles demandes"
@@ -191,6 +202,7 @@ export default function Sidebar() {
             ■ Arrêt d&apos;urgence
           </button>
         )}
+        {ctrlError && <p className="text-[11px] leading-snug text-amber-300">{ctrlError}</p>}
         <div className="flex items-center justify-between text-[11px] text-slate-500">
           <span className="truncate">👤 {bossName}</span>
           <span title="Sauvegarde">
