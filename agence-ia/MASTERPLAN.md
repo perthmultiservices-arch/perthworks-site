@@ -62,6 +62,7 @@ Légende. **Priorité** : P1 (maintenant), P2 (ensuite), P3 (plus tard), P4 (apr
 2. **Suivant sans clé externe** : factures et paiements reçus (20), note sur 100 du contrôle qualité (25), prompt manager (7), coûts par mission et par client (26).
 3. **Dès qu'Upstash Redis est branché** : automatisations serveur 24 h/24 (11), briefing quotidien (2), auto-pilote (1).
 4. **Dès que les accès Google sont créés** : SEO (18), Gmail et analyse des conversations (15).
+5. **V5 — Standard téléphonique** : première version faite (réception, conversation vocale, qualification, compte rendu, fiche CRM, transfert humain). À valider sur un vrai appel ; appels sortants, rendez-vous Google Calendar, SMS / WhatsApp, traduction et centre unifié restent à faire (voir `docs/STANDARD-TELEPHONIQUE.md`).
 
 ## Méthode après chaque module
 

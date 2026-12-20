@@ -2,7 +2,7 @@
 
 import { create } from "zustand";
 
-export type View = "channel" | "team" | "docs" | "memory" | "tasks" | "dashboard" | "connectors" | "settings" | "commercial" | "simulator";
+export type View = "channel" | "team" | "docs" | "memory" | "tasks" | "dashboard" | "connectors" | "settings" | "commercial" | "simulator" | "standard";
 
 interface UiState {
   view: View;

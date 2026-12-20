@@ -13,6 +13,7 @@ const NAV: { view: View; label: string; icon: string }[] = [
   { view: "team", label: "Équipe", icon: "👥" },
   { view: "commercial", label: "Commercial", icon: "💼" },
   { view: "simulator", label: "Simulateur", icon: "🧮" },
+  { view: "standard", label: "Standard", icon: "☎️" },
   { view: "tasks", label: "Tâches", icon: "✅" },
   { view: "docs", label: "Dossier commun", icon: "📁" },
   { view: "memory", label: "Mémoire", icon: "🧠" },
@@ -56,6 +57,7 @@ export default function Sidebar() {
   const meetings = list.filter((c) => c.kind === "meeting").sort((a, b) => b.createdAt - a.createdAt).slice(0, 12);
   const team = order.map((id) => employees[id]).filter((e): e is Employee => Boolean(e) && serves(e, activeCompany));
   const anyBusy = Object.values(busy).some(Boolean);
+  const phonePending = Object.entries(status?.phonePending ?? {}).reduce((n, [cid, k]) => (activeCompany === GROUP_ID || cid === activeCompany ? n + k : n), 0);
 
   const itemCls = (active: boolean) =>
     `flex w-full items-center gap-2 rounded-md px-3 py-1.5 text-left text-sm transition ${active ? "bg-indigo-600 text-white" : "text-slate-300 hover:bg-white/5 hover:text-white"}`;
@@ -117,6 +119,11 @@ export default function Sidebar() {
           <button key={n.view} onClick={() => go(n.view)} className={itemCls(view === n.view)}>
             <span className="w-5 text-center">{n.icon}</span>
             {n.label}
+            {n.view === "standard" && phonePending > 0 && (
+              <span className="ml-auto rounded-full bg-red-500 px-1.5 text-[10px] font-bold text-white" title="Appels qualifiés à traiter">
+                {phonePending}
+              </span>
+            )}
           </button>
         ))}
 

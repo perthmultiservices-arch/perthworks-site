@@ -1,11 +1,12 @@
 import { DEFAULT_EMPLOYEES } from "./employees";
 import { GROUP_ID, type Channel, type Company, type Doc, type Settings, type WorkspaceData } from "./types";
 
-export const WORKSPACE_VERSION = 3;
+export const WORKSPACE_VERSION = 4;
 /**
  * Version où les salariés de départ actuels ont été ajoutés. Une sauvegarde plus ancienne
  * reçoit ceux qui lui manquent ; une plus récente non (sinon un salarié supprimé reviendrait).
  * v3 : machine commerciale (prospects, devis) et simulateur stratégique.
+ * v4 : secrétaires virtuelles (standard téléphonique).
  */
 export const EMPLOYEES_ADDED_IN_VERSION = 2;
 
@@ -147,5 +148,6 @@ export function createDefaultWorkspace(): WorkspaceData {
     prospects: [],
     quotes: [],
     simulations: [],
+    phoneAgents: [],
   };
 }

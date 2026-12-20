@@ -309,6 +309,58 @@ export interface Simulation {
   updatedAt: number;
 }
 
+/* ---------- Standard téléphonique ---------- */
+
+export type PhoneLanguage = "fr-FR" | "en-AU" | "en" | "es";
+export type PhoneProcedure = "commercial" | "travaux" | "urgence" | "anglais" | "sav";
+
+export interface OpeningSlot {
+  /** Jours concernés : 0 = dimanche … 6 = samedi. */
+  days: number[];
+  /** Heure locale « HH:MM ». */
+  open: string;
+  close: string;
+}
+
+/** Secrétaire virtuelle d'une entreprise (agent téléphonique). */
+export interface PhoneAgent {
+  id: string;
+  companyId: string;
+  /** Désactivée par défaut : aucun appel n'est décroché tant que le patron ne l'active pas. */
+  enabled: boolean;
+  name: string;
+  /** Voix de synthèse fournie par OpenAI (jamais l'imitation d'une vraie personne). */
+  voice: string;
+  language: PhoneLanguage;
+  /** Langues supplémentaires acceptées si l'appelant les parle. */
+  otherLanguages: PhoneLanguage[];
+  tone: "professionnel" | "chaleureux";
+  pace: "posé" | "normal" | "rapide";
+  personality: string;
+  greeting: string;
+  /** Numéros (format international +33…) qui arrivent sur cette secrétaire. */
+  phoneNumbers: string[];
+  timezone: string;
+  hours: OpeningSlot[];
+  /** Hors horaires : prendre un message, transférer à l'astreinte, ou ne pas décrocher. */
+  afterHours: "message" | "astreinte" | "refuser";
+  procedure: PhoneProcedure;
+  skills: string;
+  knowledge: string;
+  /** Seuls prix que la secrétaire a le droit d'annoncer. Vide = aucun prix annoncé. */
+  prices: string;
+  transferNumber?: string;
+  onCallNumber?: string;
+  /** Codes postaux ou villes desservis (un par ligne). Vide = pas de vérification. */
+  serviceArea: string;
+  /** Consigne validée par le patron pour un danger immédiat (ex. « appelez le 112 »). */
+  emergencyAdvice: string;
+  instructions: string;
+  maxCallMinutes: number;
+  createdAt: number;
+  updatedAt: number;
+}
+
 export interface WorkspaceData {
   version: number;
   updatedAt: number;
@@ -325,6 +377,7 @@ export interface WorkspaceData {
   prospects: Prospect[];
   quotes: Quote[];
   simulations: Simulation[];
+  phoneAgents: PhoneAgent[];
 }
 
 /* ---------- Échanges avec le serveur ---------- */
@@ -391,6 +444,9 @@ export interface StatusResponse {
   demo: boolean;
   /** Arrêt d'urgence enclenché sur le serveur (partagé entre tous les appareils) */
   halted?: boolean;
+  /** Appels reçus qui attendent d'être traités dans l'appli. */
+  /** Appels qualifiés pas encore traités, par entreprise (badge du standard). */
+  phonePending?: Record<string, number>;
   security?: {
     /** ok = SESSION_SECRET solide ; dev = secret de développement (sur ton ordinateur seulement) */
     sessionSecret: "ok" | "dev" | "missing";

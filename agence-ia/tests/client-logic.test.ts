@@ -50,7 +50,7 @@ describe("migration sans perte", () => {
   });
 });
 
-describe("migration vers la version 3", () => {
+describe("migration vers la version 3 puis 4", () => {
   it("ajoute prospects, devis et simulations vides à une sauvegarde v2", () => {
     const v2 = JSON.parse(JSON.stringify(createDefaultWorkspace()));
     v2.version = 2;
@@ -58,7 +58,8 @@ describe("migration vers la version 3", () => {
     delete v2.quotes;
     delete v2.simulations;
     const out = migrate(v2);
-    expect(out.version).toBe(3);
+    expect(out.version).toBe(4);
+    expect(out.phoneAgents).toEqual([]);
     expect(out.prospects).toEqual([]);
     expect(out.quotes).toEqual([]);
     expect(out.simulations).toEqual([]);

@@ -45,6 +45,7 @@ Après `next start`, le processus s'appelle `next-server` : pour l'arrêter, `pk
 | `src/lib/server/kv.ts`, `audit.ts`, `ratelimit.ts`, `guard.ts` | Petites clés Redis (repli mémoire), journal d'audit, limite de connexion, arrêt d'urgence + plafonds serveur (`aiGuard`, `recordSpend` dans chaque route d'IA). |
 | `src/lib/server/validate.ts`, `workspace-store.ts`, `backup.ts`, `crypto.ts` | Contrôle des données avant écriture, lecture/écriture Redis, sauvegardes gzip (+ AES-256-GCM si `ENCRYPTION_KEY`). |
 | `src/lib/business/*`, `CommercialView`, `SimulatorView` | Machine commerciale (prospects, devis en centimes, opportunités) et simulateur à 3 scénarios. Calculs déterministes, testés. |
+| `src/lib/telephony/agent.ts`, `src/lib/server/telephony/*`, `src/app/api/telephony/*`, `StandardView` | Standard téléphonique V5 : règles pures testées, webhook OpenAI signé (exempté de session dans `proxy.ts`), suivi d'appel par WebSocket, journal Redis séparé, simulateur texte. Voir `docs/STANDARD-TELEPHONIQUE.md`. |
 | `tests/` | Tests vitest (`server-only` remplacé par un module vide dans `vitest.config.mts`). |
 | `src/lib/orchestrator.ts` | Cœur côté client : `streamReply`, aiguillage, @mentions, passages de relais, réunions, missions (découpage → exécution → contrôle qualité → livraison), contre-expertise, arrêt d'urgence. |
 | `src/lib/memory.ts` | Rappel BM25 + bonus de fraîcheur, épinglés toujours inclus, doublons refusés (Jaccard ≥ 0,75). |

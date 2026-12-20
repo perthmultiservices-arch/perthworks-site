@@ -37,7 +37,7 @@ export function validateMeta(meta: unknown): string | null {
   for (const id of Object.keys(meta.channels)) if (!CHANNEL_ID_RE.test(id)) return `identifiant de canal refusé : ${id.slice(0, 40)}`;
   if (!Array.isArray(meta.docs)) return "meta.docs absent";
   if (!Array.isArray(meta.tasks)) return "meta.tasks absent";
-  for (const k of ["prospects", "quotes", "simulations"] as const) {
+  for (const k of ["prospects", "quotes", "simulations", "phoneAgents"] as const) {
     if (meta[k] !== undefined && (!Array.isArray(meta[k]) || !(meta[k] as unknown[]).every((x) => isObj(x) && isStr(x.id) && isStr(x.companyId))))
       return `meta.${k} mal formé`;
   }
@@ -100,6 +100,7 @@ function counts(meta: Partial<Meta> | null | undefined, memories?: unknown[] | n
     prospects: meta?.prospects?.length ?? 0,
     quotes: meta?.quotes?.length ?? 0,
     simulations: meta?.simulations?.length ?? 0,
+    phoneAgents: meta?.phoneAgents?.length ?? 0,
     memories: memories?.length ?? 0,
   };
 }

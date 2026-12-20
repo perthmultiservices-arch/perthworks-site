@@ -11,6 +11,7 @@ import ProfileEditor from "./ProfileEditor";
 import SettingsView from "./SettingsView";
 import CommercialView from "./CommercialView";
 import SimulatorView from "./SimulatorView";
+import StandardView from "./StandardView";
 import Sidebar from "./Sidebar";
 import TasksView from "./TasksView";
 import TeamView from "./TeamView";
@@ -122,6 +123,8 @@ export default function AppShell() {
         return <CommercialView />;
       case "simulator":
         return <SimulatorView />;
+      case "standard":
+        return <StandardView />;
       default:
         return channelId && channels[channelId] ? <ChannelView channelId={channelId} /> : null;
     }

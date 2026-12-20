@@ -2,6 +2,18 @@
 
 Dernière mise à jour : 20/12/2026. **Point de reprise : voir « Prochaine étape » en bas.** Le classement des 32 fonctionnalités V4 est dans `MASTERPLAN.md`.
 
+## V5 — Standard téléphonique, première version — code prêt, pas encore testé en réel
+
+| Module | État | Vérification |
+|---|---|---|
+| Données v4 : secrétaires virtuelles (désactivées par défaut), migration sans perte | fait | test de migration |
+| Webhook OpenAI signé (réception d'appel), refus propres, limites d'appels, coupure du standard | fait | tests + curl |
+| Conversation vocale OpenAI Realtime (SIP) avec outils : demande, zone, transfert, fin | fait | **jamais testé sur un vrai appel** |
+| Écran **Standard** : tableau de bord, créateur de secrétaires, appel test (7 profils, note /100), configuration | fait | navigateur (mode démo) |
+| Fiche prospect + tâche de rappel depuis un appel | fait | tests |
+
+Détails, configuration et limites : `docs/STANDARD-TELEPHONIQUE.md`.
+
 ## Extension V4 — lot 1 (revenus, sans clé externe) — terminé
 
 | Module | État | Vérification |
@@ -64,6 +76,8 @@ Ce qui n'est **pas** fait dans ce lot : aucun envoi au client (choix volontaire 
 | Root Directory du projet Vercel = `agence-ia` | oui | réglage du projet |
 
 ## Prochaine étape
+
+0. Standard : configurer Redis, webhook OpenAI et un trunk SIP (achat de numéro par le patron), puis valider le premier appel réel (événements à confirmer listés dans `docs/STANDARD-TELEPHONIQUE.md`).
 
 1. Sans clé externe : factures (depuis un devis accepté : acompte, avancement, solde) et paiements reçus ; note sur 100 du contrôle qualité ; prompt manager ; coûts par mission et par client.
 2. Avec Upstash Redis : moteur de missions serveur 24 h/24, briefing quotidien du directeur, auto-pilote.

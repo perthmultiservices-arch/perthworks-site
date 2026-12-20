@@ -21,6 +21,7 @@ import {
   type MeetingInfo,
   type Memory,
   type Message,
+  type PhoneAgent,
   type Prospect,
   type Quote,
   type Simulation,
@@ -146,6 +147,8 @@ interface Actions {
   removeQuote: (id: string) => void;
   upsertSimulation: (sim: Simulation) => void;
   removeSimulation: (id: string) => void;
+  upsertPhoneAgent: (a: PhoneAgent) => void;
+  removePhoneAgent: (id: string) => void;
 
   addMemories: (m: Memory[]) => void;
   patchMemory: (id: string, patch: Partial<Memory>) => void;
@@ -257,6 +260,8 @@ export const useWorkspace = create<Store>()(
             prospects: s.prospects.map((p) => (p.companyId === id ? { ...p, companyId: GROUP_ID } : p)),
             quotes: s.quotes.map((q) => (q.companyId === id ? { ...q, companyId: GROUP_ID } : q)),
             simulations: s.simulations.map((x) => (x.companyId === id ? { ...x, companyId: GROUP_ID } : x)),
+            // une secrétaire d'une entreprise supprimée est désactivée et rattachée au Groupe
+            phoneAgents: s.phoneAgents.map((x) => (x.companyId === id ? { ...x, companyId: GROUP_ID, enabled: false } : x)),
             activeCompany: s.activeCompany === id ? GROUP_ID : s.activeCompany,
             dirty: { ...s.dirty, meta: true, memories: true, deleted: [...s.dirty.deleted, ...gone] },
             updatedAt: Date.now(),
@@ -412,6 +417,8 @@ export const useWorkspace = create<Store>()(
       removeQuote: (id) => set((s) => ({ quotes: s.quotes.filter((q) => q.id !== id), ...dirtyMeta(s) })),
       upsertSimulation: (sim) => set((s) => ({ simulations: upsertById(s.simulations, { ...sim, updatedAt: Date.now() }), ...dirtyMeta(s) })),
       removeSimulation: (id) => set((s) => ({ simulations: s.simulations.filter((x) => x.id !== id), ...dirtyMeta(s) })),
+      upsertPhoneAgent: (a) => set((s) => ({ phoneAgents: upsertById(s.phoneAgents, { ...a, updatedAt: Date.now() }), ...dirtyMeta(s) })),
+      removePhoneAgent: (id) => set((s) => ({ phoneAgents: s.phoneAgents.filter((x) => x.id !== id), ...dirtyMeta(s) })),
 
       addMemories: (m) => set((s) => ({ memories: [...s.memories, ...m], ...dirtyMemories(s) })),
       patchMemory: (id, patch) =>
@@ -468,6 +475,7 @@ export const useWorkspace = create<Store>()(
         prospects: s.prospects,
         quotes: s.quotes,
         simulations: s.simulations,
+        phoneAgents: s.phoneAgents,
         activeCompany: s.activeCompany,
       }),
       migrate: (persisted) => persisted as Persisted,
@@ -566,6 +574,7 @@ export function migrate(data: Partial<WorkspaceData> | undefined): WorkspaceData
     prospects: (data.prospects ?? []).map((p) => ({ ...p, companyId: p.companyId ?? GROUP_ID, optOut: p.optOut ?? false, stage: p.stage ?? "nouveau" })),
     quotes: (data.quotes ?? []).map((q) => ({ ...q, companyId: q.companyId ?? GROUP_ID, lines: q.lines ?? [], discountBp: q.discountBp ?? 0, depositBp: q.depositBp ?? 0 })),
     simulations: (data.simulations ?? []).map((x) => ({ ...x, companyId: x.companyId ?? GROUP_ID })),
+    phoneAgents: (data.phoneAgents ?? []).map((a) => ({ ...a, companyId: a.companyId ?? GROUP_ID, enabled: a.enabled ?? false, phoneNumbers: a.phoneNumbers ?? [], hours: a.hours ?? [], otherLanguages: a.otherLanguages ?? [] })),
   };
 }
 
@@ -587,6 +596,7 @@ export function snapshot(s: Store): WorkspaceData {
     prospects: s.prospects,
     quotes: s.quotes,
     simulations: s.simulations,
+    phoneAgents: s.phoneAgents,
   };
 }
 

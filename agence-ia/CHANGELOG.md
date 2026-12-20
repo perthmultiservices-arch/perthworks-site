@@ -1,5 +1,20 @@
 # Journal des modifications
 
+## [V5 — standard téléphonique] — 20/12/2026
+
+### Ajouté
+- Écran **Standard** : tableau de bord des appels (en cours, manqués, transférés, urgences, à traiter, durée et coût moyens), reprise humaine, raccrochage, coupure immédiate du standard, badge des appels à traiter.
+- Créateur de **secrétaires virtuelles** : prénom, voix OpenAI, langues (FR, anglais australien, anglais, espagnol), ton, rythme, accueil, numéros, horaires par fuseau, hors horaires, procédure par entreprise, connaissances, prix autorisés, zone, consigne de danger, transfert et astreinte.
+- Réception d'appel par OpenAI Realtime (SIP) : webhook signé, consignes strictes (assistant virtuel annoncé, aucune invention, numéro appelant jamais pris comme preuve), qualification, compte rendu, transfert.
+- **Appel test** écrit avec 7 profils d'appelants et note sur 100 par règles fixes.
+- Création d'une fiche prospect et d'une tâche de rappel à partir d'un appel.
+- 20 nouveaux tests, documentation `docs/STANDARD-TELEPHONIQUE.md`, variables dans `.env.example`.
+
+### Modifié
+- Données en version 4 (secrétaires), migration sans perte ; supprimer une entreprise désactive ses secrétaires.
+- Le journal d'audit trace les actions du standard et les webhooks refusés.
+
+
 ## [V4 — lot 1] — 20/12/2026
 
 ### Ajouté

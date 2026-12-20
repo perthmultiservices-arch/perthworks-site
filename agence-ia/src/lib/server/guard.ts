@@ -78,6 +78,22 @@ export async function recordSpend(report: UsageReport | undefined): Promise<void
   }
 }
 
+/** Ajoute une dépense déjà chiffrée en dollars (ex. minutes de téléphone). */
+export async function recordSpendUsd(usd: number): Promise<void> {
+  if (!(usd > 0)) return;
+  try {
+    await Promise.all([kvIncrFloat(dayKey(), usd, 3 * 24 * 3600), kvIncrFloat(monthKey(), usd, 40 * 24 * 3600)]);
+  } catch (err) {
+    console.error("[guard] enregistrement de la dépense impossible", err);
+  }
+}
+
+/** Raison de bloquer un travail d'IA (arrêt d'urgence ou plafond), sans requête HTTP. */
+export async function currentBlock(): Promise<string | null> {
+  const [halt, spent] = await Promise.all([getHalt(), serverSpend()]);
+  return blockedReason(halt, spent);
+}
+
 export function blockedReason(halt: HaltState, spent: { today: number; month: number }, caps = serverCaps()): string | null {
   if (halt.on) return "Arrêt d'urgence enclenché : aucune IA ne travaille. Reprends le travail depuis l'appli pour relancer.";
   if (caps.daily > 0 && spent.today >= caps.daily)

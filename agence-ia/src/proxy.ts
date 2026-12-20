@@ -29,6 +29,9 @@ export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const isApi = pathname.startsWith("/api/");
 
+  // Webhook d'OpenAI : pas de cookie ni d'origine, il est authentifié par sa signature (vérifiée dans la route).
+  if (pathname === "/api/telephony/webhook") return NextResponse.next();
+
   if (isApi && !SAFE_METHODS.has(request.method) && !sameOrigin(request)) {
     return NextResponse.json({ error: "Requête refusée : elle ne vient pas de l'appli." }, { status: 403 });
   }
