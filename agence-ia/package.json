@@ -1,0 +1,39 @@
+{
+  "name": "agence-ia",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@ai-sdk/anthropic": "^4.0.125",
+    "@ai-sdk/deepseek": "^3.0.102",
+    "@ai-sdk/google": "^4.0.146",
+    "@ai-sdk/openai": "^4.0.141",
+    "@ai-sdk/openai-compatible": "^3.0.109",
+    "@ai-sdk/perplexity": "^5.0.52",
+    "@ai-sdk/xai": "^5.0.67",
+    "@dicebear/core": "^9.4.3",
+    "@dicebear/notionists": "^9.4.3",
+    "@upstash/redis": "^1.41.1",
+    "ai": "^7.1.15",
+    "next": "^16.5.3",
+    "react": "latest",
+    "react-dom": "latest",
+    "react-markdown": "latest",
+    "remark-gfm": "latest",
+    "server-only": "^0.0.1",
+    "zustand": "latest"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "latest",
+    "@types/react": "latest",
+    "@types/react-dom": "latest",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~6.0.3"
+  }
+}
